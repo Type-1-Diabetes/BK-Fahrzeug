@@ -1,10 +1,10 @@
 /* ═══════════════════════════════════════════════════════
    Übernommen aus der Website Schrietz (admin/js/alert-dialog.js).
    ALERT DIALOG — ersetzt window.confirm(), prompt() und alert()
-   await confirmDialog('Titel', 'Beschreibung')        → true / false
+   await confirmDialog('Titel', 'Beschreibung', {confirmLabel, rot}) → true / false (rot: Löschen o. Ä.)
    await promptDialog('Titel', 'Beschreibung', {value}) → Text / null (Abbruch)
    await alertDialog('Titel', 'Beschreibung')           → nach „OK“
-   await speichernDialog('Titel', 'Beschreibung')      → 'speichern' / 'verwerfen' / null (Abbruch)
+   await speichernDialog('Titel', 'Beschreibung', {confirmLabel, extraLabel}) → 'speichern' / 'verwerfen' / null (Abbruch)
 ═══════════════════════════════════════════════════════ */
 (function () {
     const HTML = `
@@ -50,6 +50,7 @@
             var confirmBtn = document.getElementById('_adConfirm');
             var extraBtn   = document.getElementById('_adExtra');
             extraBtn.style.display = opts.extra ? '' : 'none';
+            extraBtn.textContent = opts.extraLabel || 'Nicht speichern';
 
             titleEl.textContent = opts.title || '';
             descEl.textContent  = opts.desc || '';
@@ -62,10 +63,16 @@
             inputEl.autocomplete = opts.typ === 'password' ? 'off' : '';
             cancelBtn.style.display = opts.cancel === false ? 'none' : '';
             confirmBtn.textContent = opts.confirmLabel || (opts.cancel === false ? 'OK' : 'Bestätigen');
+            confirmBtn.classList.toggle('_ad-rot', !!opts.rot);
             cancelBtn.textContent = opts.cancelLabel || 'Abbrechen';
 
+            var vorher = document.activeElement;
+            // Knopf, der auf diese Rückfrage wartet: kein Spinner, solange gefragt wird
+            var wartend = Array.prototype.slice.call(document.querySelectorAll('.laedt'));
+            wartend.forEach(function (k) { k.classList.remove('laedt'); });
             overlay.classList.add('_ad-open');
-            setTimeout(function () { (opts.input ? inputEl : confirmBtn).focus(); if (opts.input) inputEl.select(); }, 50);
+            // Bei Löschen startet der Fokus auf „Abbrechen“, damit Enter nichts löscht
+            setTimeout(function () { (opts.input ? inputEl : opts.rot ? cancelBtn : confirmBtn).focus(); if (opts.input) inputEl.select(); }, 50);
 
             function cleanup(ok) {
                 overlay.classList.remove('_ad-open');
@@ -74,7 +81,11 @@
                 extraBtn.removeEventListener('click', onExtra);
                 overlay.removeEventListener('click', onOverlay);
                 inputEl.removeEventListener('keydown', onKey);
+                overlay.removeEventListener('keydown', onTab);
                 _adResolve = null;
+                wartend.forEach(function (k) { if (k.disabled) k.classList.add('laedt'); });
+                // Fokus zurück, wenn der Knopf wieder frei ist (mitStatus gibt ihn erst danach frei)
+                setTimeout(function () { if (vorher && vorher.isConnected && vorher.focus) vorher.focus(); }, 0);
                 if (opts.input) resolve(ok ? inputEl.value : null);
                 else if (opts.extra) resolve(ok === 'extra' ? 'verwerfen' : ok ? 'speichern' : null);
                 else resolve(ok);
@@ -84,6 +95,14 @@
             function onExtra()   { cleanup('extra'); }
             function onOverlay(e) { if (e.target === overlay) cleanup(false); }
             function onKey(e) { if (e.key === 'Enter') { e.preventDefault(); cleanup(true); } }
+            // Tab bleibt im Dialog
+            function onTab(e) {
+                if (e.key !== 'Tab') return;
+                var f = [inputEl, cancelBtn, extraBtn, confirmBtn].filter(function (x) { return x.style.display !== 'none'; });
+                var i = f.indexOf(document.activeElement);
+                e.preventDefault();
+                f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+            }
 
             _adResolve = cleanup;
             cancelBtn.addEventListener('click', onCancel);
@@ -91,19 +110,21 @@
             extraBtn.addEventListener('click', onExtra);
             overlay.addEventListener('click', onOverlay);
             inputEl.addEventListener('keydown', onKey);
+            overlay.addEventListener('keydown', onTab);
         });
     }
 
     window.confirmDialog = function (title, description, opts) {
         opts = opts || {};
-        return open({ title: title, desc: description, confirmLabel: opts.confirmLabel, cancelLabel: opts.cancelLabel });
+        return open({ title: title, desc: description, confirmLabel: opts.confirmLabel, cancelLabel: opts.cancelLabel, rot: opts.rot });
     };
     window.promptDialog = function (title, description, opts) {
         opts = opts || {};
         return open({ title: title, desc: description, input: true, value: opts.value, placeholder: opts.placeholder, confirmLabel: opts.confirmLabel, typ: opts.typ, inputmode: opts.inputmode });
     };
-    window.speichernDialog = function (title, description) {
-        return open({ title: title, desc: description, extra: true, confirmLabel: 'Speichern' });
+    window.speichernDialog = function (title, description, opts) {
+        opts = opts || {};
+        return open({ title: title, desc: description, extra: true, confirmLabel: opts.confirmLabel || 'Speichern', extraLabel: opts.extraLabel });
     };
     window.alertDialog = function (title, description) {
         return open({ title: title, desc: description, cancel: false });

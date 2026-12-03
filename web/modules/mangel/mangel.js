@@ -39,7 +39,7 @@ BK.modul('mangel', {
     let beruehrt = false;
     for (const t of ['input', 'change']) formBox.addEventListener(t, e => { if (e.isTrusted) beruehrt = true; }, true);
     BK.vorVerlassen = async () => gesendet || !beruehrt
-      || await confirmDialog('Mängelmeldung nicht gesendet', 'Du hast schon etwas eingetragen. Ohne Senden geht es verloren. Trotzdem verlassen?');
+      || await confirmDialog('Mängelmeldung nicht gesendet', 'Ohne Senden geht das Eingetragene verloren.', { confirmLabel: 'Verlassen', rot: true });
     // Kopfzeile wie auf dem Blatt direkt unter „Art“
     formBox.firstElementChild.after(root.querySelector('[data-kopf]'));
     const knopf = root.querySelector('[data-senden]');
@@ -63,9 +63,9 @@ BK.modul('mangel', {
           gemeldet_von: w.gemeldet_von,
         }, w.fotos || []);
         if (vomMac) showToast(`Mängelmeldung für ${fz.name} gesendet`);
-        else await (r.gesendet
-          ? erfolg('Gesendet', 'Die MPGler sehen die Mängelmeldung jetzt in ihrer Liste.')
-          : erfolg('Gespeichert', 'Kein Netz. Die Mängelmeldung wird gesendet, sobald Netz da ist. Bitte nicht noch einmal melden.', 4000, 'wartet'));
+        else await (r.fehler ? alertDialog('Nicht gesendet', r.fehler + ' Im Verlauf kannst du es erneut senden oder verwerfen.') : r.gesendet
+          ? erfolg('Gesendet', 'Die MPGler sehen sie jetzt.')
+          : erfolg('Gespeichert', 'Kein Netz. Wird gesendet, sobald Netz da ist. Bitte nicht noch einmal melden.', 4000, 'wartet'));
         gesendet = true;
         ctx.oeffnen('uebersicht');
       } catch (e) {

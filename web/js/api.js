@@ -23,7 +23,7 @@
   function text(d, status) {
     const m = d && (d.message || d.msg || d.error_description || d.error);
     if (status === 400 && /Invalid login/i.test(m || '')) return 'Benutzername oder Passwort stimmt nicht.';
-    if (/Email not confirmed/i.test(m || '')) return 'Die E-Mail-Adresse ist noch nicht bestätigt. Bitte beim Admin melden.';
+    if (/Email not confirmed/i.test(m || '')) return 'Das Konto ist noch nicht bestätigt. Bitte beim Admin melden.';
     if (/Anonymous sign-ins are disabled/i.test(m || '')) return 'Tablet-Kopplung ist auf dem Server noch nicht freigeschaltet.';
     if (status === 401) return 'Bitte neu anmelden.';
     if (status === 403 || (d && d.code === '42501')) return m && !/permission denied/i.test(m) ? m : 'Dafür fehlt die Berechtigung.';

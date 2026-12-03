@@ -275,7 +275,7 @@
         try {
           await api.meldungBearbeiten(m.id, s, werte);
           ungesichert = false;
-          showToast(s === 'erledigt' && m.status !== 'erledigt' ? 'Unfall erledigt' : 'Gespeichert');
+          showToast(s === 'erledigt' && m.status !== 'erledigt' ? 'Unfall erledigt' : s !== m.status && s === 'in_bearbeitung' && m.status === 'erledigt' ? 'Unfall wieder offen' : 'Gespeichert');
           const fz = fzVon(m);
           if (s === 'erledigt' && fz.ampel === 'nicht_einsatzbereit' && await confirmDialog(`${fz.name} ist noch nicht einsatzbereit`, 'Soll der KTW wieder fahren dürfen?')) {
             await api.ampelSetzen(fz.id, 'einsatzbereit', null);

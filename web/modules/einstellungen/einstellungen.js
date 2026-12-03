@@ -23,7 +23,12 @@ BK.modul('einstellungen', {
     });
 
     async function laden() {
-      try { for (const z of await api.pushEinstellungen()) werte[z.schluessel] = z.an; } catch { /* Standard: alles an */ }
+      try { for (const z of await api.pushEinstellungen()) werte[z.schluessel] = z.an; }
+      catch (e) {
+        // Nicht mit Standardwerten weitermachen, sonst überschreibt „Speichern“ die echten Einstellungen
+        leeren(box).append(el('p.ffehler', 'Einstellungen lassen sich nicht laden: ' + e.message));
+        return;
+      }
       leeren(box);
       for (const gruppe of [...new Set(PUSH.map(p => p[3]))]) {
         box.append(el('div.es-gruppe', gruppe), el('div.es-karte', PUSH.filter(p => p[3] === gruppe).map(([k, t, erkl]) =>
@@ -90,7 +95,7 @@ BK.modul('einstellungen', {
 
     // Gerät verloren: alle Sitzungen und Push-Abos des Kontos beenden
     root.querySelector('[data-alle-ab]').onclick = e => mitStatus(e.currentTarget, async () => {
-      if (!await confirmDialog('Auf allen Geräten abmelden?', 'Alle Geräte mit deinem Konto werden abgemeldet, auch dieses. Benachrichtigungen kommen dort nicht mehr an.', { confirmLabel: 'Überall abmelden' })) return;
+      if (!await confirmDialog('Auf allen Geräten abmelden?', 'Alle Geräte mit deinem Konto werden abgemeldet, auch dieses. Benachrichtigungen kommen dort nicht mehr an.', { confirmLabel: 'Überall abmelden', rot: true })) return;
       try {
         await api.pushAbosAlleLoeschen();
         await BK.push.aus();

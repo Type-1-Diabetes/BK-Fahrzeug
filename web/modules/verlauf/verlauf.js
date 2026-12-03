@@ -40,9 +40,7 @@
       const vBox = root.querySelector('[data-verlauf]');
       const zeit = d => new Date(d).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 
-      const titelVon = e => e.typ === 'meldung'
-        ? (e.daten.art === 'material' ? `Materialanforderung: ${e.daten.positionen.length} Artikel` : e.daten.art === 'unfall' ? 'Unfall: ' + e.daten.gegenstand : (e.daten.gegenstand || e.daten.geraet_frei || 'Mängelmeldung'))
-        : e.typ === 'checkliste_abschliessen' ? 'Checkliste abschließen' : 'Checkliste: Eintrag';
+      const titelVon = BK.warteschlange.titel;
 
       abmelden = BK.warteschlange.beiAenderung(liste => {
         leeren(qBox);
@@ -51,14 +49,14 @@
         qBox.append(el('div.list.vl-queue',
           ohneFehler ? el('div.row', el('div', { class: 'ico f-orange' }, icon('upload')),
             el('div.t', el('b', ohneFehler === 1 ? '1 Eintrag ist noch nicht gesendet' : `${ohneFehler} Einträge sind noch nicht gesendet`),
-              el('span', navigator.onLine ? 'Wird gerade gesendet.' : 'Kein Netz. Die App sendet, sobald wieder Verbindung da ist.')),
+              el('span', navigator.onLine ? 'Wird gerade gesendet.' : 'Kein Netz. Wird gesendet, sobald Netz da ist.')),
             el('button.btn.sec', { type: 'button', onclick: () => BK.warteschlange.senden() }, 'Jetzt senden')) : null,
           ...liste.map(e => el('div.row',
             el('div', { class: 'ico ' + (e.fehler ? 'f-rot' : 'f-orange') }, icon(e.fehler ? 'alert' : 'upload')),
             el('div.t', el('b', titelVon(e)), el('span', e.fehler ? 'Abgelehnt: ' + e.fehler : zeit(e.erstellt) + (e.daten.gemeldet_von ? ' · ' + e.daten.gemeldet_von : ''))),
             e.fehler
               ? [el('button.btn.sec', { type: 'button', onclick: () => BK.warteschlange.erneut(e.nr) }, 'Erneut'),
-                 el('button.btn.sec', { type: 'button', onclick: async () => { if (await confirmDialog('Eintrag verwerfen?', 'Er wird nicht gesendet und ist danach weg.')) BK.warteschlange.verwerfen(e.nr); } }, 'Verwerfen')]
+                 el('button.btn.sec', { type: 'button', onclick: async () => { if (await confirmDialog('Eintrag verwerfen?', 'Er wird nicht gesendet und ist danach weg.', { confirmLabel: 'Verwerfen', rot: true })) BK.warteschlange.verwerfen(e.nr); } }, 'Verwerfen')]
               : el('span.pill.queue', 'Nicht gesendet')))));
       });
 

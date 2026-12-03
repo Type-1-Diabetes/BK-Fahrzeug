@@ -285,7 +285,7 @@
   // Tablet-Menü: Infos zum Gerät und Entkoppeln (nur mit PIN)
   async function tabletMenue() {
     const fz = ctx.fahrzeug;
-    if (!await confirmDialog(`Tablet ${fz.name} abmelden?`, 'Das Tablet wird vom KTW getrennt und zeigt wieder Anmelden und Koppeln. Danach braucht es einen neuen Code. Dafür ist die PIN nötig.')) return;
+    if (!await confirmDialog(`Tablet ${fz.name} abmelden?`, 'Das Tablet wird vom KTW getrennt und braucht danach einen neuen Code. Dafür ist die PIN nötig.', { confirmLabel: 'Abmelden', rot: true })) return;
     const pin = await promptDialog('PIN eingeben', 'Die PIN hat der MPGler.', { typ: 'password', inputmode: 'numeric', placeholder: 'PIN', confirmLabel: 'Abmelden' });
     if (pin == null) return;
     try {
@@ -306,7 +306,7 @@
         el('div', { id: 'pwaGuide', hidden: teilt }, el('ol.install-schritte', { id: 'pwaGuideList' })),
         el('p.login-hinweis', teilt
           ? 'Die App bleibt mit diesem KTW gekoppelt.'
-          : 'Danach die App über das neue Symbol öffnen. Dort einmal einen neuen Code vom MPGler eingeben (Tablets › Code). Dieses Browser-Fenster kannst du dann schließen.'))));
+          : 'Danach die App über das neue Symbol öffnen und dort einen neuen Code vom MPGler eingeben. Dieses Fenster kannst du schließen.'))));
     const schliessen = () => { blattWeg(overlay); document.removeEventListener('keydown', esc); };
     const esc = e => { if (e.key === 'Escape') schliessen(); };
     zu.onclick = schliessen;
@@ -353,7 +353,7 @@
     const streifenZeigen = () => {
       const fehler = warten.filter(e => e.fehler).length, offen = warten.length - fehler, online = navigator.onLine;
       const [art, ic, text] = fehler ? ['fehler', 'alert', `${meldungen(fehler)} nicht gesendet · Antippen`]
-        : !online ? ['', 'clock', offen ? `Offline · ${meldungen(offen)} ${offen === 1 ? 'wartet' : 'warten'}` : 'Offline · Meldungen werden gespeichert und später gesendet']
+        : !online ? ['', 'clock', offen ? `Offline · ${meldungen(offen)} ${offen === 1 ? 'wartet' : 'warten'}` : 'Offline · Meldungen werden später gesendet']
         : offen ? ['sendet', 'clock', `${meldungen(offen)} ${offen === 1 ? 'wird' : 'werden'} gesendet …`] : [null];
       streifen.hidden = art == null;
       if (art == null) return;
@@ -385,6 +385,16 @@
   // Hülle Mac (MPGler/Admin) ----------------------------------------------
   function macHuelle() {
     const liste = erlaubteModule();
+    // Vom Server abgelehnte Einträge der Warteschlange einmal melden: erneut senden oder verwerfen
+    const gemeldet = new Set();
+    BK.warteschlange.beiAenderung(async l => {
+      for (const e of l.filter(x => x.fehler && !gemeldet.has(x.nr))) {
+        gemeldet.add(e.nr);
+        const w = await speichernDialog('Nicht gesendet', `${BK.warteschlange.titel(e)}: ${e.fehler}`, { confirmLabel: 'Erneut senden', extraLabel: 'Verwerfen' });
+        if (w === 'speichern') { gemeldet.delete(e.nr); BK.warteschlange.erneut(e.nr); }
+        else if (w === 'verwerfen') BK.warteschlange.verwerfen(e.nr);
+      }
+    });
     const inhalt = el('main.mmain', { id: 'inhalt' });
     const nav = el('nav.mside', { 'aria-label': 'Bereiche' }, el('div.mlogo', BK.logo(), 'Blauer Kreis'));
     let bereich = null;
@@ -644,7 +654,7 @@
       // Anonym und vorher eine Person (alter PIN-Knopf, Migration 035): abmelden, normal anmelden
       if (api.istAnonym() && vorher && vorher.ich.rolle) {
         await api.abmelden();
-        return startSeite('Bitte mit E-Mail und Passwort anmelden.', 'anmelden');
+        return startSeite('Bitte mit Benutzername und Passwort anmelden.', 'anmelden');
       }
       // Tablet ohne gültige Kopplung (z. B. gesperrt): neu koppeln
       if (api.istAnonym()) return koppelSeite();

@@ -41,11 +41,11 @@
     },
 
     // Endgültig löschen nach Rückfrage. Gibt true zurück, wenn gelöscht.
-    loeschKnopf: (was, aktion, danach) => BK.el('button.pbtn.rot', { type: 'button', onclick: async () => {
-      if (!await confirmDialog(`${was} löschen?`, 'Das lässt sich nicht rückgängig machen. Im Verlauf des KTW bleibt ein Eintrag.')) return;
+    loeschKnopf: (was, aktion, danach) => BK.el('button.pbtn.rot', { type: 'button', onclick: e => mitStatus(e.currentTarget, async () => {
+      if (!await confirmDialog(`${was} löschen?`, 'Lässt sich nicht rückgängig machen. Im Verlauf bleibt ein Eintrag.', { confirmLabel: 'Löschen', rot: true })) return false;
       try { await aktion(); showToast(`${was} gelöscht`); danach(); }
-      catch (e) { alertDialog('Nicht gelöscht', e.message); }
-    } }, 'Löschen'),
+      catch (e) { alertDialog('Nicht gelöscht', e.message); return false; }
+    }) }, 'Löschen'),
 
     // Werkzeugleiste: neue Mängelmeldung / Materialanforderung für ein gewähltes KTW (Formular als Blatt)
     neuFuer(modul, text, fahrzeuge, fertig) {
@@ -57,11 +57,16 @@
       return s;
     },
 
-    // Rechte Seitenansicht schließen: Knopf oben rechts und Esc
+    // Rechte Seitenansicht schließen: Knopf oben rechts und Esc. Enter speichert.
     zuKnopf: fn => BK.el('button.tb.insp-zu', { type: 'button', title: 'Schließen (Esc)', 'aria-label': 'Schließen', onclick: fn }, BK.icon('x')),
     escZu(root, insp, fn) {
       root.addEventListener('keydown', e => {
         if (e.key === 'Escape' && !insp.classList.contains('zu') && !document.querySelector('.auswahl-liste, .code-overlay, dialog[open]')) fn();
+        // Enter im Textfeld speichert (wie ⌘S), nicht in Textbereichen
+        if (e.key === 'Enter' && !e.isComposing && !e.metaKey && !e.ctrlKey && e.target.matches('input.tf:not([type=checkbox]):not([type=radio])') && insp.contains(e.target)) {
+          const k = insp.querySelector('[data-sichern]');
+          if (k) { e.preventDefault(); k.click(); }
+        }
       });
     },
 

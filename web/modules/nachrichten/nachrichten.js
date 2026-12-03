@@ -61,7 +61,7 @@ BK.modul('nachrichten', {
         n.zurueckgezogen_am ? el('div.m', 'Zurückgezogen ' + BK.datum(n.zurueckgezogen_am)) : '',
         el('div.acts',
           n.zurueckgezogen_am ? null : el('button.pbtn.rot', { type: 'button', onclick: async () => {
-            if (!await confirmDialog('Nachricht zurückziehen?', 'Sie verschwindet von den Tablets, auch wo sie noch nicht gelesen wurde.')) return;
+            if (!await confirmDialog('Nachricht zurückziehen?', 'Sie verschwindet von allen Tablets.', { confirmLabel: 'Zurückziehen', rot: true })) return;
             try { await api.nachrichtZurueckziehen(n.id); showToast('Nachricht zurückgezogen'); laden(); } catch (e) { alertDialog('Hat nicht geklappt', e.message); }
           } }, 'Zurückziehen')));
     }
@@ -69,7 +69,7 @@ BK.modul('nachrichten', {
     // Neue Nachricht schreiben
     function schreiben() {
       const an = el('select.tf', { 'aria-label': 'An' }, el('option', { value: '' }, 'Alle KTW'), ...fahrzeuge.map(f => el('option', { value: f.id }, f.name)));
-      const text = el('textarea.tf', { maxlength: 1000, placeholder: 'z. B. Ab Montag neue Desinfektionsmittel im Lager, bitte alte Flaschen zurückbringen.', 'aria-label': 'Nachricht' });
+      const text = el('textarea.tf', { maxlength: 1000, placeholder: 'z. B. Neue Desinfektionsmittel im Lager', 'aria-label': 'Nachricht' });
       const zahl = el('div.na-zahl', '0 / 1000');
       text.oninput = () => { zahl.textContent = `${text.value.length} / 1000`; };
       const wichtig = el('input', { type: 'checkbox' });
@@ -92,8 +92,14 @@ BK.modul('nachrichten', {
           el('span.l', 'Wichtig'), el('div', el('label.cb', wichtig, 'rot hervorheben'))),
         fehler, el('div.acts', senden)));
       const weg = () => { document.removeEventListener('keydown', esc, true); overlay.classList.add('weg'); setTimeout(() => overlay.remove(), 150); };
-      const esc = e => { if (e.key === 'Escape' && !document.querySelector('.auswahl-liste, ._ad-open')) { e.stopPropagation(); weg(); } };
-      zu.onclick = weg;
+      // Geschriebenen Text nicht kommentarlos wegwerfen
+      const schliessen = async () => { if (!text.value.trim() || await confirmDialog('Nachricht verwerfen?', 'Der Text ist noch nicht gesendet.', { confirmLabel: 'Verwerfen', rot: true })) weg(); };
+      const esc = e => {
+        if (document.querySelector('.auswahl-liste, ._ad-open')) return;
+        if (e.key === 'Escape') { e.stopPropagation(); schliessen(); }
+        if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); e.stopPropagation(); senden.click(); }
+      };
+      zu.onclick = schliessen;
       document.addEventListener('keydown', esc, true);
       document.body.append(overlay);
       text.focus();

@@ -9,7 +9,7 @@ BK.modul('ausgabe', {
     const suche = root.querySelector('[data-suche]');
     root.querySelector('[data-export]').append(icon('export'), 'Export');
     let status = 'alle', alle = [], gewaehlt = null, geaendert = false;
-    const weiter = async () => !geaendert || await confirmDialog('Änderungen verwerfen?', 'Du hast erhaltene Mengen geändert und noch nicht ausgegeben.');
+    const weiter = async () => !geaendert || await confirmDialog('Änderungen verwerfen?', 'Du hast erhaltene Mengen geändert und noch nicht ausgegeben.', { confirmLabel: 'Verwerfen', rot: true });
     BK.vorVerlassen = weiter;
 
     root.querySelectorAll('[data-status] button').forEach(b => b.onclick = async () => {
@@ -103,7 +103,10 @@ BK.modul('ausgabe', {
         el('div.acts',
           el('button.pbtn', { type: 'button', title: 'Original-Formular als PDF (⌘P / Strg+P)', dataset: { pdf: '' }, onclick: e => mitStatus(e.currentTarget, () => BK.pdf.material(m).catch(f => { alertDialog('PDF nicht erstellt', f.message); return false; })) }, 'PDF'),
           mac.loeschKnopf('Materialanforderung', () => api.meldungLoeschen(m.id), () => { gewaehlt = null; laden(); }),
-          fertig ? '' : el('button.pbtn.def', { type: 'button', dataset: { fertig: '' }, title: 'Als ausgegeben markieren (⌘↩ / Strg+↩)', onclick: e => mitStatus(e.currentTarget, () => ausgeben(m, erhalten, true)) }, BK.icon('check'), 'Als ausgegeben markieren')));
+          fertig ? el('button.pbtn', { type: 'button', onclick: e => mitStatus(e.currentTarget, async () => {
+            try { await api.meldungBearbeiten(m.id, 'in_bearbeitung', null); showToast('Materialanforderung wieder offen'); await laden(); }
+            catch (err) { alertDialog('Nicht gespeichert', err.message); return false; }
+          }) }, 'Wieder öffnen') : el('button.pbtn.def', { type: 'button', dataset: { fertig: '' }, title: 'Als ausgegeben markieren (⌘↩ / Strg+↩)', onclick: e => mitStatus(e.currentTarget, () => ausgeben(m, erhalten, true)) }, BK.icon('check'), 'Als ausgegeben markieren')));
     }
 
     async function ausgeben(m, erhalten, erledigt) {

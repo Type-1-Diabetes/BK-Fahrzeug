@@ -557,3 +557,26 @@ Erledigt aus der alten Liste: Migrationen 007 und 010 sind eingespielt, „Neues
 - Getestet in Chromium: „Daniel“ wird zu `daniel@bk-fahrzeug.invalid`, E-Mail bleibt unverändert, Fehlermeldung „Benutzername oder Passwort stimmt nicht.“
 - Konto `daniel@bk-fahrzeug.invalid` angelegt (Nutzer), MPGler-Profil „Daniel“ mit beiden Wachen eingetragen (geprüft).
 - Migration 039: `select intern.mpgler('name');` im SQL Editor trägt ein Dashboard-Konto als MPGler ein (nicht über die App aufrufbar). Ausgeführt (laut Nutzer), geprüft: nicht für anon/authenticated ausführbar. Anleitung in `README.md`.
+
+## Abläufe: Rückfragen, Doppelklick, Enter, Werkzeugleiste (2026-12-03, bk-v91)
+- Prüfung der Abläufe (Anlegen, Bearbeiten, Löschen, Verschieben) mit impeccable critique/harden/clarify, mobile-native, apple-design, App-Layout-Feinschliff und break-ui.
+- Rückfragen: Löschen, Entfernen, Sperren, Verwerfen usw. haben einen roten Knopf mit dem Wort der Aktion statt „Bestätigen“. Der Fokus startet auf „Abbrechen“, damit Enter nichts löscht. Tab bleibt im Dialog, danach geht der Fokus zurück. Während der Rückfrage kein Drehkreis am Knopf (`alert-dialog.js`, Option `rot`).
+- Doppelklick schickt nichts mehr doppelt: Löschen (alle `loeschKnopf`), Geräteart löschen, Gegenzeichnen, Fahrzeug-Akte (TÜV, Gerät hinzufügen/entfernen), Tablets (Entkoppeln, Neuer Code, Sperren), Überprüfung abbrechen (`mitStatus`).
+- Enter im Textfeld speichert im Inspektor (Geräte, Vorlage, Mängel, Unfälle) und im Gerät-Dialog der Fahrzeug-Akte. Nachrichten: ⌘↩ sendet, Esc/X fragt, bevor geschriebener Text verloren geht.
+- Geräte: Wechsel der Zeile fragt bei ungespeicherten Änderungen. Hinweis unter „Prüfung“: STK oder MTK, wenn das Gerät geprüft werden muss.
+- Werkzeugleiste bricht um statt seitlich zu scrollen (iPad hochkant lief die Seite seitlich weg). Suche schrumpft zuerst. Breite Tabellen scrollen in sich, der zugeklappte Inspektor schiebt nichts mehr seitlich.
+- Inspektor: Knopfleiste (Speichern, Als erledigt) bleibt unten sichtbar.
+- Fehler behoben: Nach „Ganze Liste“ (Überprüfungen) ging Esc in der ganzen App nicht mehr. Einstellungen zeigten bei Ladefehler alle Schalter an, Speichern hätte die echten Werte überschrieben; jetzt Fehlermeldung statt Schalter.
+- Texte: „Unfall wieder offen“ statt „Gespeichert“; Tablets ohne Wache nennen den richtigen Ort (Datenbank, es gibt keine Wachen-Ansicht).
+- Gruppen-Griff in Vorlage auf Touch 32×44.
+- Getestet in Chromium mit nachgebildeten Antworten (1280×800, 1180×820, 820×1180): Enter speichert genau einmal, roter Löschen-Dialog mit Fokus auf Abbrechen, Tab-Falle, Esc schickt nichts, ein Aufruf beim Löschen, Rückfrage bei Geräte-Wechsel, Nachrichten-Entwurf bleibt bei Esc, Einstellungen-Ladefehler, kein seitlicher Überlauf in allen Mac-Modulen. Nicht auf echtem iPad, nicht mit echtem Login.
+- Offen (aus der Prüfung, nicht geändert): Mac zeigt fehlgeschlagene Warteschlangen-Einträge nirgends; Server-Ablehnung erscheint am Tablet als „Kein Netz“; „Als ausgegeben markieren“ ohne Rückweg; Vorlage: Gruppen und Taschen nur per Ziehen sortierbar (keine Tastatur); Meldung vom Mac ohne feste `client_id` (Doppelt bei Wiederholung nach Zeitüberschreitung); `beforeunload` in Mängel/Unfälle wird bei jedem Öffnen neu angehängt; Hinweistexte nach Speichern/Anlegen uneinheitlich.
+
+## Offene Punkte erledigt, Texte gekürzt (2026-12-03, bk-v91)
+- Mac: Lehnt der Server einen Eintrag der Warteschlange ab (Checkliste vom Mac), fragt ein Dialog „Erneut senden / Verwerfen“ (`app.js`, `BK.warteschlange.titel`).
+- Tablet: Ablehnung durch den Server heißt jetzt „Nicht gesendet“ mit Grund statt „Kein Netz“ (Mangel, Material, Unfall, Checkliste; `hinzufuegen` liefert `fehler`).
+- Materialanforderungen: „Wieder öffnen“ nach dem Ausgeben (`meldung_bearbeiten`, keine Migration).
+- Vorlage: Gruppen mit Pfeilen hoch/runter verschieben, ohne Ziehen.
+- Texte mit humanizer und menschlich-schreiben gekürzt (Rückfragen, Hinweise, Erfolgsmeldungen). Titel unverändert, Formular- und Drucktexte unverändert. „Unfälle“ heißt jetzt „Unfallberichte“.
+- Getestet in Chromium mit nachgebildeten Antworten: Gruppenpfeile (Rand gesperrt, ein Aufruf `vorlage_bereiche_ordnen`), „Wieder öffnen“ (ein Aufruf, Hinweis). Nicht getestet: Ablehnungs-Dialoge der Warteschlange (brauchen echten Serverfehler), echtes iPad.
+- Weiter offen: Meldung vom Mac ohne feste `client_id`; `beforeunload` in Mängel/Unfallberichte wird bei jedem Öffnen angehängt.

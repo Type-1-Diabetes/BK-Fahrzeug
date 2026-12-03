@@ -30,13 +30,14 @@
     hoerer.forEach(fn => { try { fn(liste); } catch { /* egal */ } });
   }
 
-  // warten: liefert { gesendet } (true = beim Server, false = wartet auf dem Gerät), höchstens 8 s
+  // warten: liefert { gesendet, fehler } (gesendet = beim Server; fehler = vom Server abgelehnt), höchstens 8 s
   async function hinzufuegen(eintrag, { warten } = {}) {
     const nr = await tx('readwrite', s => s.add({ ...eintrag, erstellt: Date.now(), fehler: null }));
     await melden();
     if (!warten) { senden(); return; }
     await Promise.race([senden(), new Promise(ok => setTimeout(ok, 8000))]);
-    return { gesendet: !(await tx('readonly', s => s.get(nr))) };
+    const rest = await tx('readonly', s => s.get(nr));
+    return { gesendet: !rest, fehler: rest ? rest.fehler : null };
   }
 
   // Der Reihe nach senden. Ohne Netz: abbrechen und später erneut. Fehler vom Server: Eintrag markieren.
@@ -69,12 +70,17 @@
   }
   async function verwerfen(nr) { await tx('readwrite', s => s.delete(nr)); await melden(); }
 
+  // Name eines Eintrags für Listen und Hinweise
+  const titel = e => e.typ === 'meldung'
+    ? (e.daten.art === 'material' ? `Materialanforderung: ${e.daten.positionen.length} Artikel` : e.daten.art === 'unfall' ? 'Unfall: ' + e.daten.gegenstand : (e.daten.gegenstand || e.daten.geraet_frei || 'Mängelmeldung'))
+    : e.typ === 'checkliste_abschliessen' ? 'Checkliste abschließen' : 'Checkliste: Eintrag';
+
   window.addEventListener('online', senden);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) senden(); });
 
   window.BK = window.BK || {};
   window.BK.warteschlange = {
-    hinzufuegen, senden, alle, erneut, verwerfen,
+    hinzufuegen, senden, alle, erneut, verwerfen, titel,
     beiAenderung(fn) { hoerer.add(fn); alle().then(fn).catch(() => {}); return () => hoerer.delete(fn); },
   };
 })();

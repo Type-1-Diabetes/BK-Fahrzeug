@@ -92,7 +92,7 @@ const pruefung = {
         el('div.foot.ckl-zeitraum', zeitraumText(offen.zeitraum)),
         el('div.ckl-stand', el('span', `${n} von ${gesamt} geprüft`), el('span', 'seit ' + new Date(offen.begonnen_am).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }))),
         el('div.progress', balken(n / gesamt)),
-        el('button.lnk.ckl-abbrechen', { type: 'button', onclick: abbrechen }, 'Überprüfung abbrechen'));
+        el('button.lnk.ckl-abbrechen', { type: 'button', onclick: e => mitStatus(e.currentTarget, abbrechen) }, 'Überprüfung abbrechen'));
       leeren(sideListe).append(
         ...seiten.flatMap((b, i) => {
           const abw = abweichungen(b);
@@ -142,13 +142,13 @@ const pruefung = {
 
     // Angefangene Liste verwerfen; danach kann man neu beginnen
     async function abbrechen() {
-      if (!await confirmDialog('Überprüfung abbrechen?', 'Alles, was du bisher eingetragen hast, wird gelöscht. Du kannst danach neu beginnen.')) return;
+      if (!await confirmDialog('Überprüfung abbrechen?', 'Alle bisherigen Einträge werden gelöscht.', { confirmLabel: 'Überprüfung abbrechen', rot: true })) return false;
       try {
         await api.checklisteAbbrechen(offen.id);
         try { localStorage.removeItem(SPEICHER); } catch { /* egal */ }
         showToast('Überprüfung abgebrochen');
         ctx.oeffnen();
-      } catch (e) { alertDialog('Nicht abgebrochen', e.offline ? 'Zum Abbrechen braucht es Netz.' : e.message); }
+      } catch (e) { alertDialog('Nicht abgebrochen', e.offline ? 'Zum Abbrechen braucht es Netz.' : e.message); return false; }
     }
 
     const spalten = () => el('div.ck-spalten', el('span', 'Vorh.'), el('span', 'Artikel, SN und Hersteller'),
@@ -239,7 +239,8 @@ const pruefung = {
         try {
           const r = await api.checklisteAbschliessen(offen.id, name, nichtGeprueft.map(p => p.id));
           try { localStorage.removeItem(SPEICHER); } catch { /* egal */ }
-          showToast(r.gesendet ? `${fz.name}: Überprüfung abgeschlossen` : 'Kein Netz. Wird gesendet, sobald Netz da ist.');
+          if (r.fehler) alertDialog('Nicht gesendet', r.fehler + ' Im Verlauf kannst du es erneut senden oder verwerfen.');
+          else showToast(r.gesendet ? `${fz.name}: Überprüfung abgeschlossen` : 'Kein Netz. Wird gesendet, sobald Netz da ist.');
           materialVorschlag(name);
         } catch (e) { knopf.disabled = false; knopf.classList.remove('laedt'); alertDialog('Nicht gespeichert', e.message); }
       } }, 'Abschließen und gegenzeichnen');
@@ -305,8 +306,8 @@ const pruefung = {
         el('div.ckl-fertig', icon('check'), el('span', 'Überprüfung gespeichert und gegengezeichnet.')));
       leeren(main).append(
         el('div.content',
-          el('div.ckl-kopf', el('div.ckl-titel', el('h2', 'Material anfordern?'), el('span', `${vorschlaege.length} Artikel fehlen, sind nicht vorhanden oder abgelaufen`))),
-          el('p.foot.ckl-ng', 'Wähle, was angefordert werden soll. Die Mengen kannst du ändern.'),
+          el('div.ckl-kopf', el('div.ckl-titel', el('h2', 'Material anfordern?'), el('span', `${vorschlaege.length} Artikel fehlen oder sind abgelaufen`))),
+          el('p.foot.ckl-ng', 'Wähle aus, was du anfordern willst.'),
           liste, fehler),
         el('div.bottombar',
           el('button.btn.sec', { type: 'button', onclick: () => ctx.oeffnen() }, 'Ohne Anforderung schließen'),

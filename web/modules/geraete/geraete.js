@@ -6,7 +6,8 @@ BK.modul('geraete', {
     const insp = root.querySelector('[data-insp]');
     const suche = root.querySelector('[data-suche]');
     const PRUEF = { '': 'Keine', stk: 'STK', mtk: 'MTK' };
-    let typen = [], imEinsatz = new Map(), gewaehlt = null;
+    let typen = [], imEinsatz = new Map(), gewaehlt = null, geaendert = false;
+    const weiter = async () => !geaendert || await confirmDialog('Änderungen verwerfen?', 'Die Geräteart ist noch nicht gespeichert.', { confirmLabel: 'Verwerfen', rot: true });
 
     async function laden() {
       try {
@@ -33,24 +34,27 @@ BK.modul('geraete', {
     }
     suche.oninput = zeichnen;
 
-    function waehlen(id) {
+    async function waehlen(id) {
+      if (id === gewaehlt || !await weiter()) return;
       gewaehlt = id;
       tbody.querySelectorAll('tr[data-id]').forEach(tr => tr.classList.toggle('sel', tr.dataset.id === id));
       inspektor();
     }
     mac.tastatur(tbody, waehlen);
-    const schliessen = () => { gewaehlt = null; zeichnen(); };
+    const schliessen = async () => { if (await weiter()) { gewaehlt = null; zeichnen(); } };
     mac.escZu(root, insp, schliessen);
 
     // Formular rechts (gewaehlt = 'neu' für eine neue Geräteart)
     function inspektor() {
       const t = gewaehlt === 'neu' ? { name: '', hersteller: '', pruefart: '' } : typen.find(x => x.id === gewaehlt);
       leeren(insp);
+      geaendert = false;
       insp.classList.toggle('zu', !t);
       if (!t) return;
       const name = el('input.tf', { maxlength: 80, value: t.name, placeholder: 'z. B. AED', 'aria-label': 'Name' });
       const hersteller = el('input.tf', { maxlength: 80, value: t.hersteller || '', placeholder: 'z. B. Hersteller', 'aria-label': 'Hersteller' });
       const pruef = el('select.tf', { 'aria-label': 'Prüfung' }, ...Object.entries(PRUEF).map(([k, v]) => el('option', { value: k, selected: (t.pruefart || '') === k }, v)));
+      for (const f of [name, hersteller, pruef]) f.addEventListener('input', () => { geaendert = true; });
       const sichern = el('button.pbtn.def', { type: 'button', dataset: { sichern: '' }, onclick: e => mitStatus(e.currentTarget, async () => {
         if (!name.value.trim()) { alertDialog('Name fehlt', 'Bitte eintragen, wie das Gerät heißt.'); return false; }
         try {
@@ -65,18 +69,18 @@ BK.modul('geraete', {
         el('div.kv',
           el('span.l', 'Name'), el('div', name),
           el('span.l', 'Hersteller'), el('div', hersteller),
-          el('span.l', 'Prüfung'), el('div', pruef)),
+          el('span.l', 'Prüfung'), el('div', pruef, el('div.feld-hinweis', 'STK oder MTK bei Geräten mit Prüffrist.'))),
         el('div.acts',
-          gewaehlt !== 'neu' ? el('button.pbtn.rot', { type: 'button', onclick: async () => {
-            if (!await confirmDialog(`„${t.name}“ löschen?`, 'Die Geräte an den KTW bleiben mit Seriennummer erhalten, nur die Geräteart verschwindet aus der Auswahl.')) return;
+          gewaehlt !== 'neu' ? el('button.pbtn.rot', { type: 'button', onclick: e => mitStatus(e.currentTarget, async () => {
+            if (!await confirmDialog(`„${t.name}“ löschen?`, 'Sie verschwindet aus der Auswahl. Die Geräte an den KTW bleiben.', { confirmLabel: 'Löschen', rot: true })) return false;
             try { await api.geraetetypLoeschen(t.id); showToast(`${t.name} gelöscht`); gewaehlt = null; await laden(); }
-            catch (e) { alertDialog('Hat nicht geklappt', e.message); }
-          } }, 'Löschen') : null,
+            catch (e) { alertDialog('Nicht gelöscht', e.message); return false; }
+          }) }, 'Löschen') : null,
           sichern)));
       if (gewaehlt === 'neu') name.focus();
     }
 
-    root.querySelector('[data-neu]').onclick = () => { gewaehlt = 'neu'; zeichnen(); };
+    root.querySelector('[data-neu]').onclick = async () => { if (gewaehlt !== 'neu' && await weiter()) { gewaehlt = 'neu'; zeichnen(); } };
     root.addEventListener('keydown', e => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); insp.querySelector('[data-sichern]')?.click(); }
     });

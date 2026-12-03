@@ -146,10 +146,12 @@ select.field { appearance: none; min-height: 36px; }
 .tb { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border-radius: 6px; color: var(--label2); font-size: 15px; }
 @media (hover: hover) { .tb:hover { background: var(--fill); } }
 .mmain { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: auto; }
-.tool { height: 52px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-bottom: .5px solid var(--sep); }
+.tool { min-height: 52px; flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 14px; border-bottom: .5px solid var(--sep); }
 .tool h1 { font-size: 15px; }
 .tool .sub { color: var(--label2); font-size: 12px; }
 .tool .sp { flex: 1; }
+/* Suche schrumpft erst, bevor die Leiste umbricht */
+.tool .search { flex: 9 1 120px; max-width: 200px; }
 table.tab { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 table.tab th { position: sticky; top: 0; background: var(--bg2); text-align: left; font-weight: 500; color: var(--label2); height: 28px; padding: 0 10px; border-bottom: .5px solid var(--sep); white-space: nowrap; }
 table.tab td { height: 34px; padding: 0 10px; white-space: nowrap; border-bottom: .5px solid color-mix(in srgb, var(--sep) 55%, transparent); }
@@ -198,6 +200,7 @@ table.tab tbody tr.sel td { background: var(--navy2); color: #fff; }
 ._ad-footer button { flex: 1; min-height: 44px; border-radius: 10px; font-weight: 600; }
 ._ad-btn-cancel { background: var(--fill); color: var(--tint); }
 ._ad-btn-confirm { background: var(--navy2); color: #fff; }
+._ad-btn-confirm._ad-rot { background: var(--bad); }
 
 /* Einstellungs-Seiten (settings-layout.js) ------------------------------- */
 .sl { display: flex; min-height: 100%; }
@@ -215,8 +218,8 @@ table.tab tbody tr.sel td { background: var(--navy2); color: #fff; }
 .sl-savebar-kbd { color: var(--label2); margin-left: 6px; }
 
 /* Mac-Bausteine: Liste links, Akte rechts, Inspektor (Vorlage: Mockup Mac) */
-.mbody { flex: 1; display: flex; min-height: 0; }
-.tablewrap { flex: 1; overflow: auto; }
+.mbody { flex: 1; display: flex; min-height: 0; overflow-x: clip; }  /* zugeklappter Inspektor schiebt nicht seitlich */
+.tablewrap { flex: 1; min-width: 0; overflow: auto; }
 table.tab tbody tr { cursor: default; }
 table.tab td.num, table.tab th.num { text-align: right; }
 table.tab tbody tr.sel .pill { background: rgba(255,255,255,.22); color: #fff; }
@@ -261,6 +264,8 @@ body.am-breite, body.am-breite * { cursor: col-resize !important; -webkit-user-s
 .insp:not(.zu) { transition-duration: .25s; transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1); }
 .insp.zu { opacity: 0; transform: translateX(24px); }
 @starting-style { .insp:not(.zu) { opacity: 0; transform: translateX(24px); } }
+/* Lange Formulare: Speichern und Erledigt bleiben unten sichtbar, ohne zu scrollen */
+.insp .acts:has([data-sichern], [data-fertig]) { position: sticky; bottom: -16px; z-index: 2; margin: 16px -16px -16px; padding: 10px 16px max(10px, env(safe-area-inset-bottom)); background: var(--bg2); border-top: .5px solid var(--sep); }
 .insp-zu { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; padding: 0; justify-content: center; }
 .insp .m { color: var(--label2); margin-top: 3px; }
 .note { background: var(--fill); border-radius: 8px; padding: 10px 12px; margin-top: 10px; line-height: 1.45; white-space: pre-wrap; -webkit-user-select: text; user-select: text; }
@@ -417,6 +422,7 @@ input[type="date"].tf::-webkit-calendar-picker-indicator { opacity: .55; }
   .btn.sec:hover { background: var(--fill2); }
   ._ad-btn-cancel:hover { background: var(--fill2); }
   ._ad-btn-confirm:hover { background: color-mix(in srgb, #fff 12%, var(--navy2)); }
+  ._ad-btn-confirm._ad-rot:hover { background: color-mix(in srgb, #000 10%, var(--bad)); }
 }
 
 /* Große Aktionsknöpfe in der Akte (Status ändern, Meldung anlegen) */
@@ -628,7 +634,7 @@ button.veh:active { background: var(--fill); }
   /* Eingabefelder: ab 16 px zoomt Safari nicht hinein */
   .huelle-mac .tf, .huelle-mac select.tf, .huelle-mac .search, .huelle-mac .auswahl-knopf.tf { height: 44px; min-height: 44px; font-size: 16px; padding: 0 12px; border-radius: 9px; }
   .huelle-mac textarea.tf { height: auto; min-height: 88px; padding: 10px 12px; }
-  .huelle-mac .search { width: 240px; }
+  .huelle-mac .search { width: 240px; max-width: 240px; }
   .tf, select.tf, .search, .field, textarea { font-size: max(16px, 1em); }
   /* Kästchen und Optionsfelder größer, ganze Zeile bleibt antippbar */
   .huelle-mac .cb input, .huelle-mac input.cbx, .huelle-mac .rb input { width: 22px; height: 22px; }
@@ -752,7 +758,7 @@ button, a, [role="button"], [role="tab"], .tile, .vr, .si { touch-action: manipu
   .huelle-mac .tool > .pbtn { order: 4; flex: 1 1 auto; }
   .huelle-mac .tool > [data-export], .huelle-mac .tool > [data-csv], .huelle-mac .tool > [data-pdf] { order: 4; }
   .huelle-mac .tool h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .huelle-mac .tool .search { order: 6; flex: 1 1 100%; width: auto; height: 40px; font-size: 16px; }
+  .huelle-mac .tool .search { order: 6; flex: 1 1 100%; width: auto; max-width: none; height: 40px; font-size: 16px; }
   .huelle-mac .tool select.tf, .huelle-mac .tool .auswahl-knopf { order: 4; }
   /* Tabellen als Karten: Status und Titel oben, der Rest klein darunter */
   .huelle-mac table.tab thead { display: none; }

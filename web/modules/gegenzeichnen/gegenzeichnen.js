@@ -114,7 +114,7 @@ BK.modul('gegenzeichnen', {
       const zu = el('button.blatt-zu', { type: 'button', 'aria-label': 'Schließen', title: 'Schließen (Esc)' }, icon('x'));
       const overlay = el('div.blatt-overlay', el('div.blatt.gz-blatt', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Ganze Liste' }, zu,
         el('h2', `${c.fahrzeug.name} · ${quartal(c.zeitraum)}`), BK.papierliste(bereiche, c.eintraege)));
-      const weg = () => { document.removeEventListener('keydown', esc); overlay.classList.add('weg'); setTimeout(() => overlay.remove(), 150); };
+      const weg = () => { document.removeEventListener('keydown', esc, true); overlay.classList.add('weg'); setTimeout(() => overlay.remove(), 150); };
       const esc = e => { if (e.key === 'Escape') { e.stopPropagation(); weg(); } };
       zu.onclick = weg;
       overlay.addEventListener('mousedown', e => { if (e.target === overlay) weg(); });
@@ -175,10 +175,10 @@ BK.modul('gegenzeichnen', {
           el('button.pbtn', { type: 'button', title: 'Drucken oder als PDF speichern (⌘P / Strg+P)', onclick: () => window.print() }, 'Drucken'),
           mac.loeschKnopf('Checkliste', () => api.checklisteLoeschen(c.id), () => { gewaehlt = null; laden(); }),
         ...(warten ? [
-          el('button.pbtn.def', { type: 'button', dataset: { fertig: '' }, title: 'Gegenzeichnen (⌘↩ / Strg+↩)', onclick: async () => {
-            if (!await confirmDialog('Gegenzeichnen?', `${c.fahrzeug.name}, ${quartal(c.zeitraum)}. Dein Name und die Uhrzeit werden gespeichert.`)) return;
-            try { await api.checklisteGegenzeichnen(c.id); showToast(`${c.fahrzeug.name} gegengezeichnet`); laden(); } catch (e) { alertDialog('Hat nicht geklappt', e.message); }
-          } }, 'Gegenzeichnen')] : [])));
+          el('button.pbtn.def', { type: 'button', dataset: { fertig: '' }, title: 'Gegenzeichnen (⌘↩ / Strg+↩)', onclick: e => mitStatus(e.currentTarget, async () => {
+            if (!await confirmDialog('Gegenzeichnen?', `${c.fahrzeug.name}, ${quartal(c.zeitraum)}. Dein Name und die Uhrzeit werden gespeichert.`, { confirmLabel: 'Gegenzeichnen' })) return false;
+            try { await api.checklisteGegenzeichnen(c.id); showToast(`${c.fahrzeug.name} gegengezeichnet`); laden(); } catch (e) { alertDialog('Nicht gegengezeichnet', e.message); return false; }
+          }) }, 'Gegenzeichnen')] : [])));
     }
 
     // Kurz: Zahlen oben, darunter nur, was nicht stimmt, nach Bereich

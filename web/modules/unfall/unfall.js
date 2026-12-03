@@ -149,7 +149,7 @@ BK.modul('unfall', {
     let gesendet = false, beruehrt = false;
     for (const t of ['input', 'change']) seiten.addEventListener(t, e => { if (e.isTrusted) beruehrt = true; }, true);
     BK.vorVerlassen = async () => gesendet || !beruehrt
-      || await confirmDialog('Unfallbericht nicht gesendet', 'Du hast schon etwas eingetragen. Ohne Senden geht es verloren. Trotzdem verlassen?');
+      || await confirmDialog('Unfallbericht nicht gesendet', 'Ohne Senden geht das Eingetragene verloren.', { confirmLabel: 'Verlassen', rot: true });
 
     async function senden() {
       if (!pruefen(jetzt)) return;
@@ -164,9 +164,9 @@ BK.modul('unfall', {
         const r = await (vomMac ? api.meldungAnlegen : api.meldungMelden)({
           art: 'unfall', fahrzeug_id: fz.id, gegenstand: ort, beschreibung: hergang, gemeldet_von, unfall }, fotos || []);
         if (vomMac) showToast(`Unfallbericht für ${fz.name} gesendet`);
-        else await (r.gesendet
-          ? erfolg('Gesendet', 'Die MPGler sehen den Unfallbericht jetzt.')
-          : erfolg('Gespeichert', 'Kein Netz. Der Unfallbericht wird gesendet, sobald Netz da ist. Bitte nicht noch einmal melden.', 4000, 'wartet'));
+        else await (r.fehler ? alertDialog('Nicht gesendet', r.fehler + ' Im Verlauf kannst du es erneut senden oder verwerfen.') : r.gesendet
+          ? erfolg('Gesendet', 'Die MPGler sehen ihn jetzt.')
+          : erfolg('Gespeichert', 'Kein Netz. Wird gesendet, sobald Netz da ist. Bitte nicht noch einmal melden.', 4000, 'wartet'));
         gesendet = true;
         ctx.oeffnen('uebersicht');
       } catch (e) {

@@ -13,7 +13,7 @@ BK.modul('material', {
     const zeilen = [];  // { artikel, groesse, menge, grund }
     let bereiche = [], namen = [], weg = 'suchen', filter = '', gesendet = false;
     BK.vorVerlassen = async () => gesendet || !zeilen.some(z => z.artikel.trim())
-      || await confirmDialog('Materialanforderung nicht gesendet', 'Du hast schon Artikel eingetragen. Ohne Senden gehen sie verloren. Trotzdem verlassen?');
+      || await confirmDialog('Materialanforderung nicht gesendet', 'Ohne Senden gehen die Artikel verloren.', { confirmLabel: 'Verlassen', rot: true });
     const suche = root.querySelector('[data-katalog-suche]');
     suche.oninput = () => { filter = suche.value.trim().toLowerCase(); zeichnenListe(); };
 
@@ -136,9 +136,9 @@ BK.modul('material', {
         const vomMac = !!ctx.ich.rolle;
         const r = await (vomMac ? api.meldungAnlegen : api.meldungMelden)({ art: 'material', fahrzeug_id: fz.id, gemeldet_von: name.value.trim(), positionen });
         if (vomMac) showToast(`Materialanforderung für ${fz.name} gesendet`);
-        else await (r.gesendet
-          ? erfolg('Gesendet', 'Die MPGler sehen die Materialanforderung jetzt in ihrer Liste.')
-          : erfolg('Gespeichert', 'Kein Netz. Die Materialanforderung wird gesendet, sobald Netz da ist. Bitte nicht noch einmal anfordern.', 4000, 'wartet'));
+        else await (r.fehler ? alertDialog('Nicht gesendet', r.fehler + ' Im Verlauf kannst du es erneut senden oder verwerfen.') : r.gesendet
+          ? erfolg('Gesendet', 'Die MPGler sehen sie jetzt.')
+          : erfolg('Gespeichert', 'Kein Netz. Wird gesendet, sobald Netz da ist. Bitte nicht noch einmal anfordern.', 4000, 'wartet'));
         gesendet = true;
         ctx.oeffnen('uebersicht');
       } catch (e) {

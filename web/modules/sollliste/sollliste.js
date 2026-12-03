@@ -64,7 +64,7 @@ BK.modul('sollliste', {
         el('div.foot.ckl-zeitraum', 'Zum Nachschauen. Wird nicht gesendet.'),
         el('div.ckl-stand', el('span', `${n} von ${gesamt} abgehakt`),
           n ? el('button.lnk.sl-stand-knopf', { type: 'button', onclick: async () => {
-            if (!await confirmDialog('Alle Haken entfernen?', 'Die Haken gibt es nur auf diesem Tablet.')) return;
+            if (!await confirmDialog('Alle Haken entfernen?', 'Die Haken gibt es nur auf diesem Tablet.', { confirmLabel: 'Entfernen', rot: true })) return;
             haken.clear(); merken(); seite();
           } }, 'Haken entfernen') : null),
         el('div.progress', balken(n / gesamt)));
@@ -100,7 +100,7 @@ BK.modul('sollliste', {
           el('div.ckl-alle', el('button.btn.sec', { type: 'button', onclick: () => {
             b.positionen.forEach(p => alleDa ? haken.delete(p.id) : haken.add(p.id)); merken(); seite();
           } }, icon('check'), alleDa ? 'Haken im Bereich entfernen' : 'Alle im Bereich vorhanden')),
-          el('div.foot', 'Hake ab, was du gefunden hast. Die Haken siehst nur du auf diesem Tablet.')),
+          el('div.foot', 'Hake ab, was du gefunden hast.')),
         el('div.bottombar',
           aktiv > 0 ? el('button.btn.sec', { type: 'button', onclick: () => gehe(aktiv - 1) }, icon('chevL'), seiten[aktiv - 1].name) : null,
           el('span.sp'),

@@ -60,17 +60,17 @@ BK.modul('fahrzeuge', {
       const zu = el('button.blatt-zu', { type: 'button', 'aria-label': 'Schließen', title: 'Schließen (Esc)' }, BK.icon('x'));
       const speichern = async bis => {
         try { await api.tuevSetzen(f.id, bis); showToast(bis ? `${f.name}: TÜV bis ${bis.slice(5, 7)}/${bis.slice(0, 4)}` : `${f.name}: TÜV entfernt`); weg(); laden(); }
-        catch (e) { fehler.textContent = e.message; }
+        catch (e) { fehler.textContent = e.message; return false; }
       };
       const overlay = el('div.blatt-overlay', el('div.blatt.blatt-klein.fz-tuev-blatt', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'TÜV eintragen' }, zu,
         el('h2', 'TÜV ' + f.name), el('p.foot', 'Monat und Jahr wie auf der Plakette.'),
         el('div.fz-tuev-wahl', monat, jahr), fehler,
         el('div.acts',
-          f.tuev_bis ? el('button.pbtn', { type: 'button', onclick: () => speichern(null) }, 'Entfernen') : null,
-          el('button.pbtn.def', { type: 'button', onclick: () => {
-            if (!monat.value || !jahr.value) { fehler.textContent = 'Bitte Monat und Jahr wählen.'; return; }
-            speichern(`${jahr.value}-${monat.value}-01`);
-          } }, 'Speichern'))));
+          f.tuev_bis ? el('button.pbtn', { type: 'button', onclick: e => mitStatus(e.currentTarget, () => speichern(null)) }, 'Entfernen') : null,
+          el('button.pbtn.def', { type: 'button', onclick: e => mitStatus(e.currentTarget, () => {
+            if (!monat.value || !jahr.value) { fehler.textContent = 'Bitte Monat und Jahr wählen.'; return false; }
+            return speichern(`${jahr.value}-${monat.value}-01`);
+          }) }, 'Speichern'))));
       const weg = () => { document.removeEventListener('keydown', esc, true); overlay.classList.add('weg'); setTimeout(() => overlay.remove(), 150); };
       const esc = e => { if (e.key === 'Escape' && !document.querySelector('.auswahl-liste')) { e.stopPropagation(); weg(); } };
       zu.onclick = weg;
@@ -105,9 +105,9 @@ BK.modul('fahrzeuge', {
       const speichern = async () => {
         const t = typen.find(x => x.id === typ.value);
         const daten = { typ_id: t ? t.id : null, name: t ? t.name : name.value.trim(), seriennummer: sn.value.trim(), hersteller: hersteller.value.trim(), pruefart: pruef.value, pruefung_bis: bis.value };
-        if (!daten.name) { fehler.textContent = typ.value ? 'Bitte den Namen eintragen.' : 'Bitte eine Geräteart wählen.'; return; }
+        if (!daten.name) { fehler.textContent = typ.value ? 'Bitte den Namen eintragen.' : 'Bitte eine Geräteart wählen.'; return false; }
         try { await api.geraetSpeichern(g && g.id, f.id, daten); showToast(g ? 'Gerät gespeichert' : `${daten.name} hinzugefügt`); weg(); datei(); }
-        catch (e) { fehler.textContent = e.message; }
+        catch (e) { fehler.textContent = e.message; return false; }
       };
       const overlay = el('div.blatt-overlay', el('div.blatt.blatt-klein.fz-geraet-blatt', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Gerät' }, zu,
         el('h2', g ? g.name : 'Gerät hinzufügen'), el('p.foot', f.name),
@@ -120,16 +120,18 @@ BK.modul('fahrzeuge', {
           el('span.l', 'Fällig am'), el('div', bis)),
         fehler,
         el('div.acts',
-          g ? el('button.pbtn.rot', { type: 'button', onclick: async () => {
-            if (!await confirmDialog(`${g.name} entfernen?`, `Das Gerät verschwindet von ${f.name}. Alte Meldungen behalten den Namen.`)) return;
-            try { await api.geraetLoeschen(g.id); showToast(`${g.name} entfernt`); weg(); datei(); } catch (e) { fehler.textContent = e.message; }
-          } }, 'Entfernen') : null,
-          el('button.pbtn.def', { type: 'button', onclick: speichern }, g ? 'Speichern' : 'Hinzufügen'))));
+          g ? el('button.pbtn.rot', { type: 'button', onclick: e => mitStatus(e.currentTarget, async () => {
+            if (!await confirmDialog(`${g.name} entfernen?`, `Das Gerät verschwindet von ${f.name}. Alte Meldungen behalten den Namen.`, { confirmLabel: 'Entfernen', rot: true })) return false;
+            try { await api.geraetLoeschen(g.id); showToast(`${g.name} entfernt`); weg(); datei(); } catch (e) { fehler.textContent = e.message; return false; }
+          }) }, 'Entfernen') : null,
+          el('button.pbtn.def', { type: 'button', onclick: e => mitStatus(e.currentTarget, speichern) }, g ? 'Speichern' : 'Hinzufügen'))));
       const weg = () => { document.removeEventListener('keydown', esc, true); overlay.classList.add('weg'); setTimeout(() => overlay.remove(), 150); };
       const esc = e => { if (e.key === 'Escape' && !document.querySelector('.auswahl-liste, ._ad-open')) { e.stopPropagation(); weg(); } };
       zu.onclick = weg;
       overlay.addEventListener('mousedown', e => { if (e.target === overlay) weg(); });
       document.addEventListener('keydown', esc, true);
+      // Enter im Textfeld speichert
+      overlay.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.target.matches('input.tf:not([type=date])')) { e.preventDefault(); overlay.querySelector('.pbtn.def').click(); } });
       document.body.append(overlay);
       umschalten();
       zu.focus();
@@ -246,7 +248,7 @@ BK.modul('fahrzeuge', {
             geraete.map(g => el('tr', { dataset: { klick: '' }, title: 'Bearbeiten', onclick: () => geraetDialog(f, g) },
               el('td', g.name), el('td', g.seriennummer || '–'), el('td', g.hersteller || '–'), el('td', (g.pruefart || '–').toUpperCase()),
               el('td', { class: g.pruefung_bis && new Date(g.pruefung_bis) < jetzt ? 'red' : null }, g.pruefung_bis ? BK.datum(g.pruefung_bis, false) : '–'))),
-            'Noch kein Gerät. „Gerät hinzufügen“ wählt aus den Gerätearten (Verwaltung › Geräte).'));
+            'Noch kein Gerät.'));
       } else {
         try {
           if (verlauf instanceof Error) throw verlauf;

@@ -12,7 +12,7 @@
       const tbody = root.querySelector('[data-positionen]');
       const insp = root.querySelector('[data-insp]');
       let vorlage = null, bereiche = [], bereichId = null, positionId = null, ungesichert = false;
-      const weiter = async () => !ungesichert || await confirmDialog('Änderungen verwerfen?', 'Die Position ist noch nicht gespeichert.');
+      const weiter = async () => !ungesichert || await confirmDialog('Änderungen verwerfen?', 'Die Position ist noch nicht gespeichert.', { confirmLabel: 'Verwerfen', rot: true });
       BK.vorVerlassen = weiter;
       const bereich = () => bereiche.find(b => b.id === bereichId);
 
@@ -46,6 +46,8 @@
             kasten = el('div.vo-gruppe-box', { dataset: { id: String(i) } }, el('div', { class: 'vo-gruppe' + (g ? '' : ' ohne'), dataset: { gruppe: g } },
               el('span.vo-griff', { title: 'Gruppe ziehen zum Verschieben', 'aria-hidden': 'true' }, icon('griff')),
               el('span.vo-gruppe-name', g || 'Ohne Gruppe'),
+              el('button.tb.vo-gruppe-k', { type: 'button', title: 'Gruppe nach oben', 'aria-label': `${g || 'Ohne Gruppe'} nach oben`, dataset: { hoch: '' }, onclick: e => gruppeSchieben(e.currentTarget, -1) }, icon('chevU')),
+              el('button.tb.vo-gruppe-k', { type: 'button', title: 'Gruppe nach unten', 'aria-label': `${g || 'Ohne Gruppe'} nach unten`, dataset: { runter: '' }, onclick: e => gruppeSchieben(e.currentTarget, 1) }, icon('chevD')),
               g ? el('button.tb.vo-gruppe-k', { type: 'button', title: 'Gruppe umbenennen', 'aria-label': `Gruppe ${g} umbenennen`, onclick: () => gruppeUmbenennen(g) }, icon('pen')) : null,
               g ? el('button.tb.vo-gruppe-k', { type: 'button', title: 'Gruppe löschen', 'aria-label': `Gruppe ${g} löschen`, onclick: () => gruppeLoeschen(g) }, icon('x')) : null));
             liste.append(kasten);
@@ -57,6 +59,8 @@
             el('span', { class: 'stripe ' + (x.farbe || '') }),
             el('div', el('b', x.name), el('span', [x.teile.length > 1 ? `${x.teile.length} Taschen` : null, n === 1 ? '1 Position' : `${n} Positionen`].filter(Boolean).join(' · ')))));
         });
+        const kaesten = liste.querySelectorAll('.vo-gruppe-box');
+        if (kaesten.length) { kaesten[0].querySelector('[data-hoch]').disabled = true; kaesten[kaesten.length - 1].querySelector('[data-runter]').disabled = true; }
         if (!bereiche.length) liste.append(el('div.mleer', 'Noch kein Bereich.'));
         tabelle();
         liste.scrollTop = pos[0];
@@ -122,6 +126,15 @@
       };
       mac.sortierbar(liste, { zeilen: '.vo-bereich, .vo-gruppe', griff: '.vo-bereich .vo-griff', fertig: ausListe });
       mac.sortierbar(liste, { zeilen: '.vo-gruppe-box', griff: '.vo-gruppe .vo-griff', fertig: ausListe });
+      // Ohne Ziehen: ganze Gruppe eine Stelle hoch oder runter
+      function gruppeSchieben(knopf, richtung) {
+        const kasten = knopf.closest('.vo-gruppe-box');
+        const ziel = richtung < 0 ? kasten.previousElementSibling : kasten.nextElementSibling;
+        if (!ziel || !ziel.classList.contains('vo-gruppe-box')) return;
+        if (richtung < 0) ziel.before(kasten); else ziel.after(kasten);
+        liste.querySelectorAll('.vo-gruppe-k').forEach(k => { k.disabled = true; });  // bis neu geladen ist
+        ausListe();
+      }
 
       // Gruppe = Text am Bereich. Umbenennen/Löschen ändert alle Bereiche mit diesem Gruppennamen.
       async function gruppeUmbenennen(alt) {
@@ -134,7 +147,7 @@
       }
       async function gruppeLoeschen(g) {
         const l = bereiche.filter(x => x.gruppe === g);
-        if (!await confirmDialog(`Gruppe „${g}“ löschen?`, `Die ${l.length === 1 ? '1 Bereich bleibt' : l.length + ' Bereiche bleiben'} mit allen Positionen erhalten und stehen danach unter „Ohne Gruppe“.`)) return;
+        if (!await confirmDialog(`Gruppe „${g}“ löschen?`, `Die ${l.length === 1 ? '1 Bereich bleibt' : l.length + ' Bereiche bleiben'} mit allen Positionen erhalten und stehen danach unter „Ohne Gruppe“.`, { confirmLabel: 'Löschen', rot: true })) return;
         ordnen(async () => {
           for (const b of l) await api.bereichSpeichern(b.id, vorlage.id, b.name, b.farbe || '', null);
           showToast(`Gruppe „${g}“ gelöscht`);
@@ -233,10 +246,10 @@
       }
 
       async function bereichDialog(b, neueGruppe) {
-        const name = await promptDialog(b ? 'Bereich bearbeiten' : 'Neuer Bereich', 'So heißt der Bereich auf dem Tablet.', { value: b ? b.name : '', placeholder: 'z. B. Notfallrucksack: Beatmung', confirmLabel: b ? 'Weiter' : 'Weiter' });
+        const name = await promptDialog(b ? 'Bereich bearbeiten' : 'Neuer Bereich', '', { value: b ? b.name : '', placeholder: 'z. B. Notfallrucksack: Beatmung', confirmLabel: b ? 'Weiter' : 'Weiter' });
         if (name == null || !name.trim()) return;
         // Gruppe = Unterüberschrift auf Papier und Tablet (z. B. Patientenraum), darf leer bleiben
-        const gruppe = neueGruppe != null ? neueGruppe : await promptDialog('Gruppe', 'Unter dieser Überschrift steht der Bereich auf dem Tablet. Leer lassen, wenn keine.', { value: b ? b.gruppe || '' : '', placeholder: 'z. B. Patientenraum', confirmLabel: 'Weiter' });
+        const gruppe = neueGruppe != null ? neueGruppe : await promptDialog('Gruppe', 'Überschrift auf dem Tablet. Leer lassen, wenn keine.', { value: b ? b.gruppe || '' : '', placeholder: 'z. B. Patientenraum', confirmLabel: 'Weiter' });
         if (gruppe == null) return;
         const farbe = await farbeWaehlen(b ? b.farbe || '' : '');
         if (farbe == null) return;
@@ -262,13 +275,13 @@
       }
 
       async function bereichLoeschen(b) {
-        if (!await confirmDialog(`„${b.name}“ löschen?`, `Der Bereich und seine ${b.positionen.length} Positionen verschwinden aus neuen Checklisten. Alte Checklisten bleiben lesbar.`)) return;
+        if (!await confirmDialog(`„${b.name}“ löschen?`, `Der Bereich und seine ${b.positionen.length} Positionen verschwinden aus neuen Checklisten. Alte Checklisten bleiben lesbar.`, { confirmLabel: 'Löschen', rot: true })) return;
         try { await api.bereichLoeschen(b.id); showToast(`Bereich „${b.name}“ gelöscht`); bereichId = null; positionId = null; await laden(); }
         catch (e) { alertDialog('Hat nicht geklappt', e.message); }
       }
 
       async function positionLoeschen(p) {
-        if (!await confirmDialog(`„${p.artikel}“ löschen?`, 'Die Position verschwindet aus neuen Checklisten. Alte Checklisten bleiben lesbar.')) return;
+        if (!await confirmDialog(`„${p.artikel}“ löschen?`, 'Die Position verschwindet aus neuen Checklisten. Alte Checklisten bleiben lesbar.', { confirmLabel: 'Löschen', rot: true })) return;
         try { await api.positionLoeschen(p.id); showToast(`${p.artikel} gelöscht`); ungesichert = false; positionId = null; await laden(); }
         catch (e) { alertDialog('Hat nicht geklappt', e.message); }
       }
@@ -277,7 +290,7 @@
       // Neue Gruppe entsteht mit ihrem ersten Bereich
       root.querySelector('[data-neue-gruppe]').onclick = async () => {
         if (!await weiter()) return;
-        const g = await promptDialog('Neue Gruppe', 'Eine Gruppe ist eine Überschrift über mehreren Bereichen. Danach legst du den ersten Bereich darin an.', { placeholder: 'z. B. Kindernotfall', confirmLabel: 'Weiter' });
+        const g = await promptDialog('Neue Gruppe', 'Überschrift über mehreren Bereichen. Danach legst du den ersten Bereich an.', { placeholder: 'z. B. Kindernotfall', confirmLabel: 'Weiter' });
         if (g != null && g.trim()) bereichDialog(null, g.trim().slice(0, 60));
       };
       root.querySelector('[data-neue-position]').onclick = async () => {

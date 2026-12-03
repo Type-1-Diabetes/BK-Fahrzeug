@@ -61,24 +61,24 @@ BK.modul('tablets', {
             el('td', t.zuletzt_online ? timeAgo(t.zuletzt_online) : '–'),
             el('td',
               el('button.pbtn', { type: 'button', onclick: () => blattOeffnen(t) }, 'Bearbeiten'),
-              t.gekoppelt_am && !t.gesperrt ? el('button.pbtn', { type: 'button', onclick: async () => {
-                const pin = await promptDialog(`${t.name} entkoppeln?`, 'Das Gerät zeigt danach wieder die Anmeldung. Der KTW bleibt, mit „Neuer Code“ koppelst du ein Gerät neu. Bitte Entkoppel-PIN eingeben.', { typ: 'password', inputmode: 'numeric', placeholder: 'PIN', confirmLabel: 'Entkoppeln' });
-                if (pin == null) return;
+              t.gekoppelt_am && !t.gesperrt ? el('button.pbtn', { type: 'button', onclick: e => mitStatus(e.currentTarget, async () => {
+                const pin = await promptDialog(`${t.name} entkoppeln?`, 'Der KTW bleibt. Mit „Neuer Code“ koppelst du später ein Gerät neu. Bitte Entkoppel-PIN eingeben.', { typ: 'password', inputmode: 'numeric', placeholder: 'PIN', confirmLabel: 'Entkoppeln' });
+                if (pin == null) return false;
                 try {
                   const fehler = await api.tabletEntkoppelnAdmin(t.id, pin.trim());
-                  if (fehler) return alertDialog('Nicht entkoppelt', fehler);
+                  if (fehler) { alertDialog('Nicht entkoppelt', fehler); return false; }
                   showToast(`${t.name} entkoppelt`); laden();
-                } catch (e) { alertDialog('Hat nicht geklappt', e.message); }
-              } }, 'Entkoppeln') : null,
-              el('button.pbtn', { type: 'button', onclick: async () => {
-                if (t.gekoppelt_am && !await confirmDialog('Neuen Code erzeugen?', `„${t.name}“ wird vom aktuellen Gerät getrennt und muss neu gekoppelt werden.`)) return;
-                try { codeZeigen('Neuer Code für ' + t.name, await api.tabletNeuerCode(t.id), t.id); } catch (e) { alertDialog('Hat nicht geklappt', e.message); }
-              } }, 'Neuer Code'),
-              el('button.pbtn.rot', { type: 'button', onclick: async () => {
+                } catch (e) { alertDialog('Nicht entkoppelt', e.message); return false; }
+              }) }, 'Entkoppeln') : null,
+              el('button.pbtn', { type: 'button', onclick: e => mitStatus(e.currentTarget, async () => {
+                if (t.gekoppelt_am && !await confirmDialog('Neuen Code erzeugen?', `„${t.name}“ wird vom aktuellen Gerät getrennt und muss neu gekoppelt werden.`, { confirmLabel: 'Neuer Code', rot: true })) return false;
+                try { codeZeigen('Neuer Code für ' + t.name, await api.tabletNeuerCode(t.id), t.id); } catch (e) { alertDialog('Hat nicht geklappt', e.message); return false; }
+              }) }, 'Neuer Code'),
+              el('button.pbtn.rot', { type: 'button', onclick: e => mitStatus(e.currentTarget, async () => {
                 const sperren = !t.gesperrt;
-                if (sperren && !await confirmDialog('Tablet sperren?', `„${t.name}“ kann danach nichts mehr sehen oder melden.`)) return;
-                try { await api.tabletSperren(t.id, sperren); showToast(`${t.name} ${sperren ? 'gesperrt' : 'entsperrt'}`); laden(); } catch (e) { alertDialog('Hat nicht geklappt', e.message); }
-              } }, t.gesperrt ? 'Entsperren' : 'Sperren'))));
+                if (sperren && !await confirmDialog('Tablet sperren?', `„${t.name}“ kann danach nichts mehr sehen oder melden.`, { confirmLabel: 'Sperren', rot: true })) return false;
+                try { await api.tabletSperren(t.id, sperren); showToast(`${t.name} ${sperren ? 'gesperrt' : 'entsperrt'}`); laden(); } catch (e) { alertDialog('Hat nicht geklappt', e.message); return false; }
+              }) }, t.gesperrt ? 'Entsperren' : 'Sperren'))));
         }
       } catch (e) {
         leeren(tbody).append(el('tr', el('td', { colspan: 5 }, 'Liste lässt sich nicht laden: ' + e.message)));
@@ -89,7 +89,7 @@ BK.modul('tablets', {
     const pinKnopf = root.querySelector('[data-pin]');
     const pinZeigen = async () => { try { pinKnopf.textContent = await api.entkoppelPinGesetzt() ? 'PIN ändern' : 'PIN festlegen'; } catch { /* Standardtext */ } };
     pinKnopf.onclick = async () => {
-      const pin = await promptDialog('Entkoppel-PIN', 'Mit dieser PIN lässt sich ein Tablet entkoppeln, am Tablet und hier. 4 bis 8 Ziffern.', { typ: 'password', inputmode: 'numeric', placeholder: 'Neue PIN', confirmLabel: 'Weiter' });
+      const pin = await promptDialog('Entkoppel-PIN', 'Damit lässt sich ein Tablet entkoppeln. 4 bis 8 Ziffern.', { typ: 'password', inputmode: 'numeric', placeholder: 'Neue PIN', confirmLabel: 'Weiter' });
       if (pin == null) return;
       if (!/^[0-9]{4,8}$/.test(pin.trim())) return alertDialog('PIN ungültig', 'Bitte 4 bis 8 Ziffern eingeben.');
       const nochmal = await promptDialog('PIN wiederholen', 'Zur Sicherheit noch einmal eingeben.', { typ: 'password', inputmode: 'numeric', placeholder: 'PIN', confirmLabel: 'Speichern' });
@@ -132,7 +132,7 @@ BK.modul('tablets', {
     async function blattOeffnen(t) {
       let wachen = [];
       try { wachen = await api.wachen(); } catch (e) { return alertDialog('Hat nicht geklappt', e.message); }
-      if (!wachen.length) return alertDialog('Keine Wachen', 'Lege zuerst unter Einstellungen eine Wache an.');
+      if (!wachen.length) return alertDialog('Keine Wachen', 'Wachen werden in der Datenbank angelegt (Tabelle „wachen“).');
       bearbeiten = t || null;
       const fz = t ? fahrzeuge.find(f => f.id === t.fahrzeug_id) : null;
       // KTW ohne Tablet für „Vorhandener KTW“
@@ -186,7 +186,7 @@ BK.modul('tablets', {
     // KTW bewusst ausblenden: Tablet wird entfernt, Meldungen und Checklisten bleiben
     ausblenden.onclick = async () => {
       const fz = bearbeiten && fahrzeuge.find(f => f.id === bearbeiten.fahrzeug_id);
-      if (!fz || !await confirmDialog(`${fz.name} ausblenden?`, 'Der KTW verschwindet aus der Übersicht, sein Tablet wird entfernt. Meldungen und Checklisten bleiben gespeichert. Mit gleichem Namen lässt er sich wieder anlegen.')) return;
+      if (!fz || !await confirmDialog(`${fz.name} ausblenden?`, 'Sein Tablet wird entfernt. Meldungen und Checklisten bleiben. Mit gleichem Namen lässt er sich wieder anlegen.', { confirmLabel: 'Ausblenden', rot: true })) return;
       try { await api.fahrzeugAusblenden(fz.id); neuZu(); showToast(fz.name + ' ausgeblendet'); laden(); }
       catch (e) { alertDialog('Hat nicht geklappt', e.message); }
     };

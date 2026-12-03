@@ -105,7 +105,7 @@
             status.textContent = 'Dein Browser kann das direkt als App installieren.';
             btn.textContent = 'App installieren';
         } else {
-            status.textContent = 'Installation über das Browser-Menü — so geht’s:';
+            status.textContent = 'So installierst du die App über das Browser-Menü:';
             btn.textContent = 'Anleitung';
         }
     }
