@@ -12,6 +12,14 @@ if (!fehlend.length) webpush.setVapidDetails('mailto:demo@bk-demo.invalid', Deno
 // Nur bekannte Push-Dienste anfragen (gleiche Liste wie Migration 023)
 const PUSH_HOST = /^https:\/\/(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)\//;
 
+// Secret-Vergleich in gleicher Zeit, unabhängig davon, ab welchem Zeichen es abweicht
+const gleich = (a: string | null, b: string) => {
+  const x = new TextEncoder().encode(a ?? ''), y = new TextEncoder().encode(b);
+  let d = x.length ^ y.length;
+  for (let i = 0; i < y.length; i++) d |= (x[i] ?? 0) ^ y[i];
+  return d === 0;
+};
+
 type Nachricht = { schluessel: string; title: string; body: string; tag: string };
 
 // Aus einem Verlaufseintrag die Nachricht bauen. null = dafür gibt es keine Benachrichtigung.
@@ -90,8 +98,9 @@ async function nachrichtSenden(id: string) {
 }
 
 Deno.serve(async req => {
-  if (fehlend.length) return new Response('Secret fehlt: ' + fehlend.join(', '), { status: 500 });
-  if (req.method !== 'POST' || req.headers.get('x-push-geheimnis') !== Deno.env.get('PUSH_GEHEIMNIS')) {
+  // Namen fehlender Secrets nur ins Log, nicht an den Aufrufer
+  if (fehlend.length) { console.error('Secret fehlt:', fehlend.join(', ')); return new Response('Nicht eingerichtet', { status: 503 }); }
+  if (req.method !== 'POST' || !gleich(req.headers.get('x-push-geheimnis'), Deno.env.get('PUSH_GEHEIMNIS')!)) {
     return new Response('nein', { status: 401 });
   }
   const { verlauf_id, nachricht_id } = await req.json().catch(() => ({}));

@@ -395,7 +395,7 @@
     const kuerzel = (ctx.ich.name || '?').split(/[\s.]+/).filter(Boolean).map(t => t[0]).join('').slice(0, 2).toUpperCase();
     nav.append(el('div.who',
       el('span.av', { 'aria-hidden': 'true' }, kuerzel),
-      el('div', el('b', ctx.ich.name), el('span', 'MPGler')),
+      el('div', el('b', { title: ctx.ich.name }, ctx.ich.name), el('span', 'MPGler')),
       vollbildKnopf(),
       el('button.tb', { type: 'button', 'aria-label': 'Abmelden', title: 'Abmelden', onclick: abmelden }, icon('logout'))));
     app.className = 'huelle-mac';
@@ -536,23 +536,20 @@
     inhalt.fokus.focus();
   }
 
-  // Demo: Anmelden per Knopf als MPGler mit PIN (Migration 024/027), ohne Konto
+  // Anmelden mit E-Mail und Passwort. Konten legt der Admin an (Migration 035).
   function anmeldeFormular(fehler) {
-    const knopf = el('button.btn', { type: 'submit' }, 'Als MPGler anmelden');
+    const mail = el('input.tf', { type: 'email', autocomplete: 'username', required: true, placeholder: 'E-Mail', 'aria-label': 'E-Mail' });
+    const pw = el('input.tf', { type: 'password', autocomplete: 'current-password', required: true, placeholder: 'Passwort', 'aria-label': 'Passwort' });
+    const knopf = el('button.btn', { type: 'submit' }, 'Anmelden');
     const form = el('form', { onsubmit: async e => {
       e.preventDefault();
       fehler.textContent = '';
-      const pin = await promptDialog('PIN eingeben', 'Die 4-stellige PIN bekommst du vom MPGler.', { typ: 'password', inputmode: 'numeric', placeholder: 'PIN', confirmLabel: 'Anmelden' });
-      if (pin == null) return;
       knopf.disabled = true;
-      try {
-        const nein = await api.demoAnmelden(pin.trim());
-        if (nein) fehler.textContent = nein; else await starten();
-      }
-      catch (err) { fehler.textContent = err.offline ? 'Keine Verbindung. Zum Anmelden braucht das Gerät Internet.' : err.message; }
+      try { await api.anmelden(mail.value.trim(), pw.value); await starten(); }
+      catch (err) { fehler.textContent = err.offline ? 'Keine Verbindung. Zum Anmelden braucht das Gerät Internet.' : err.message; pw.value = ''; }
       knopf.disabled = false;
-    } }, el('p.login-text', 'Demo mit Testdaten. Du siehst und bearbeitest alles.'), knopf);
-    return { form, fokus: knopf };
+    } }, mail, pw, knopf);
+    return { form, fokus: mail };
   }
 
   // 8 Felder (Mockup: 6). Tippen springt weiter, Einfügen verteilt den ganzen Code.
@@ -626,8 +623,14 @@
 
   const koppelSeite = hinweis => startSeite(hinweis, 'koppeln');
 
+  // Letzter bekannter Stand ({ ich, fahrzeug }) oder null, auch wenn der Eintrag kaputt ist
+  function gespeichert() {
+    try { const s = JSON.parse(localStorage.getItem('bk_ich')); return s && s.ich ? s : null; } catch { return null; }
+  }
+
   async function starten() {
     if (!api.hatSitzung()) return startSeite();
+    const vorher = gespeichert();
     try {
       const ich = await api.ich();
       ctx = { ich, fahrzeug: null };
@@ -636,13 +639,20 @@
         return tabletHuelle();
       }
       if (ich.rolle) return macHuelle();
+      ctx = null;
+      // Anonym und vorher eine Person (alter PIN-Knopf, Migration 035): abmelden, normal anmelden
+      if (api.istAnonym() && vorher && vorher.ich.rolle) {
+        await api.abmelden();
+        return startSeite('Bitte mit E-Mail und Passwort anmelden.', 'anmelden');
+      }
       // Tablet ohne gültige Kopplung (z. B. gesperrt): neu koppeln
       if (api.istAnonym()) return koppelSeite();
       await api.abmelden();
-      return startSeite('Für dieses Konto ist kein Zugang eingerichtet.');
+      return startSeite('Bitte neu anmelden. Klappt es dann nicht, ist das Konto gesperrt oder noch nicht eingerichtet.');
     } catch (e) {
-      if (e.offline && localStorage.getItem('bk_ich')) {
-        ctx = JSON.parse(localStorage.getItem('bk_ich'));
+      const alt = e.offline && vorher;
+      if (alt && (alt.ich.tablet_id || alt.ich.rolle)) {
+        ctx = alt;
         return ctx.ich.tablet_id ? tabletHuelle() : macHuelle();
       }
       if (e.status === 401) { await api.abmelden(); return startSeite('Bitte neu anmelden.'); }

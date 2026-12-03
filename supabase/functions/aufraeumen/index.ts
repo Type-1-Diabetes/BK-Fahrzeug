@@ -6,10 +6,18 @@ import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 const antwort = (status: number, text: string) => new Response(JSON.stringify({ text }), { status, headers: { 'Content-Type': 'application/json' } });
 
+// Secret-Vergleich in gleicher Zeit, unabhängig davon, ab welchem Zeichen es abweicht
+const gleich = (a: string | null, b: string) => {
+  const x = new TextEncoder().encode(a ?? ''), y = new TextEncoder().encode(b);
+  let d = x.length ^ y.length;
+  for (let i = 0; i < y.length; i++) d |= (x[i] ?? 0) ^ y[i];
+  return d === 0;
+};
+
 Deno.serve(async req => {
   const geheimnis = Deno.env.get('PUSH_GEHEIMNIS');
   if (!geheimnis) return antwort(503, 'Nicht eingerichtet');
-  if (req.method !== 'POST' || req.headers.get('x-push-geheimnis') !== geheimnis) return antwort(401, 'Nein');
+  if (req.method !== 'POST' || !gleich(req.headers.get('x-push-geheimnis'), geheimnis)) return antwort(401, 'Nein');
   try {
     const { data: unfaelle, error: e1 } = await db.rpc('unfaelle_loeschen_alt');
     if (e1) throw e1;

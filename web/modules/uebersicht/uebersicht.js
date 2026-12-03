@@ -46,10 +46,10 @@ BK.modul('uebersicht', {
       ? el('button.tile', { type: 'button', onclick: () => ctx.oeffnen(modul) },
           el('div.ic', { class: 'ic ' + farbe }, icon(ic)), el('h3', titel))
       : null;
-    root.querySelector('[data-kacheln]').append(
+    root.querySelector('[data-kacheln]').append(...[
       kachel('mangel', 'f-rot', 'wrench', 'Mängelmeldung'),
       kachel('material', 'f-blau', 'box', 'Materialanforderung'),
-      kachel('sollliste', 'f-navy', 'list', 'Checkliste'));
+      kachel('sollliste', 'f-navy', 'list', 'Checkliste')].filter(Boolean));
 
     async function laden() {
       try { fz = (await api.fahrzeug(fz.id)) || fz; } catch { /* alter Stand */ }

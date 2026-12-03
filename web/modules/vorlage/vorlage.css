@@ -44,11 +44,10 @@ tr.vo-abschnitt td { height: auto; padding: 14px 10px 6px; background: var(--bg2
 .vo-abschnitt-kopf > span { color: var(--label2); font-size: 12px; }
 .vo-abschnitt-kopf .sp { flex: 1; }
 tr.vo-abschnitt.aktiv .vo-abschnitt-kopf b { color: var(--navy2); }
-tr.vo-abschnitt.aktiv td { box-shadow: inset 3px 0 var(--navy2); }
+tr.vo-abschnitt.aktiv td { background: color-mix(in srgb, var(--navy2) 8%, var(--bg2)); }
 @media (hover: hover) { tr.vo-abschnitt .pbtn { opacity: 0; } tr.vo-abschnitt:hover .pbtn, tr.vo-abschnitt.aktiv .pbtn { opacity: 1; } }
 /* Gezogene Zeile deutlich hervorheben */
 tr.zieht td { background: color-mix(in srgb, var(--navy2) 16%, var(--bg2)) !important; color: var(--label) !important; }
-tr.zieht td:first-child { box-shadow: inset 3px 0 var(--navy2); }
 tr.zieht { outline: 1.5px solid var(--navy2); outline-offset: -1.5px; }
 .vo-bereich.zieht { background: color-mix(in srgb, var(--navy2) 16%, var(--bg2)); box-shadow: inset 3px 0 var(--navy2), 0 6px 18px rgba(0,0,0,.18); }
 /* Handy: Position als Karte (Griff, Artikel, Pfeile; darunter Hinweis, Wo, Soll, Prüfung) */

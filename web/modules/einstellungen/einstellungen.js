@@ -87,6 +87,17 @@ BK.modul('einstellungen', {
       el('span.l', 'Name'), el('div', ctx.ich.name || '–'),
       el('span.l', 'Rolle'), el('div', 'MPGler'),
       el('span.l', 'App'), el('div', 'Version ' + (BK_CONFIG.version || '–')));
+
+    // Gerät verloren: alle Sitzungen und Push-Abos des Kontos beenden
+    root.querySelector('[data-alle-ab]').onclick = e => mitStatus(e.currentTarget, async () => {
+      if (!await confirmDialog('Auf allen Geräten abmelden?', 'Alle Geräte mit deinem Konto werden abgemeldet, auch dieses. Benachrichtigungen kommen dort nicht mehr an.', { confirmLabel: 'Überall abmelden' })) return;
+      try {
+        await api.pushAbosAlleLoeschen();
+        await BK.push.aus();
+        await api.abmelden(true);
+        BK.starten();
+      } catch (f) { alertDialog('Nicht abgemeldet', f.offline ? 'Keine Verbindung. Bitte mit Internet erneut versuchen.' : f.message); }
+    });
     await laden();  // Wechsel wartet auf die Daten (kein leeres Gerüst)
   },
 });

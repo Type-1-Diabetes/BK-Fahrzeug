@@ -23,6 +23,9 @@ Nach https://github.com/multica-ai/andrej-karpathy-skills (CLAUDE.md). Bei klein
 ## Git
 - Commit, Push, Tag und Release **nur auf meinen klaren Befehl**.
 - Release läuft über Tag `v*` (`.github/workflows/release.yml`): schlank, keine Tests, Artefakte 1 Tag.
+- Ein Push allein aktualisiert die Website nicht. Nur Website/PWA: Actions › Release › Run workflow ohne Version (`gh workflow run release.yml`). Edge Functions: Actions › Edge Functions.
+- Vor der Arbeit `git fetch` und prüfen, dass der Branch auf dem Stand von `origin/main` ist. Sonst fehlen Migrationen und Nummern doppeln sich.
+- Zeilenenden einer Datei beim Bearbeiten beibehalten (App-Dateien meist CRLF). Nach `sed -i` oder Skripten mit `file` prüfen.
 
 ## Antworten
 - Sehr kurz. Sagen, was geändert wurde oder was ich ändern muss.
@@ -52,7 +55,7 @@ Nach https://github.com/multica-ai/andrej-karpathy-skills (CLAUDE.md). Bei klein
 - Test-Logins (Admin, MPGler) und ihre Passwörter hat nur der Nutzer. Mac-Ansichten ohne Login nur mit Testdaten prüfen.
 - Nur Testdaten, keine Patientendaten, keine echten Kennzeichen oder Seriennummern.
 
-- **Demo-Ausnahme (Migration 024, auf Wunsch):** Knopf „Als MPGler anmelden“ ohne Passwort, nur eine Rolle (MPGler, darf alles). Nur für die Demo mit Testdaten. Für die Live-Version wieder: kein Login ohne Passwort, keine Funktion, mit der sich jemand selbst eine Rolle gibt. Tablets (anonym, ohne Profil) haben nie eine Rolle.
+- **Login (Migrationen 035/036):** E-Mail und Passwort, Konten legt nur der Admin an. Kein zweiter Faktor (vorerst). Demo: nur eine Rolle (MPGler, darf alles). Keine Funktion, mit der sich jemand selbst eine Rolle gibt. Tablets (anonym, ohne Profil) haben nie eine Rolle.
 - Pflichten für die Live-Version stehen in `PLANUNG.md` (Abschnitt Umzug, „Sicherheits-Pflichten“). Neue Funktionen von Anfang an so bauen.
 
 ### Sicherheits-Checkliste (bei jedem neuen Modul, jeder Funktion, Edge Function)
@@ -78,6 +81,15 @@ Nach https://github.com/multica-ai/andrej-karpathy-skills (CLAUDE.md). Bei klein
 - **Daten nur an Berechtigte:** Echtzeit-Nachrichten und Push nur an Empfänger mit Recht auf den Inhalt, nicht an alle.
 - **CSP:** kein `'unsafe-inline'` in `script-src`, alle Skripte als Datei, Ereignisse per `addEventListener`.
 
+### Aus der Prüfung der Demo (Dez. 2026, Migrationen 035–037)
+- **Rollen nur über `intern.rolle()`:** Person mit aktivem Profil, nicht anonym, Sitzung noch in `auth.sessions`. Keine zweite Rollenprüfung daneben bauen.
+- **Grenzen doppelt:** Jedes `max`/`maxlength` im Formular hat dieselbe Grenze als `CHECK` oder Prüfung in der Datenbank (Migration 037). Neue Felder: beides anlegen.
+- **Rechte knapp:** Neue Tabellen bekommen nur `SELECT` (bzw. was nötig ist). Nie `TRUNCATE`, `TRIGGER`, `REFERENCES` an `anon`/`authenticated`.
+- **Edge Functions:** Secret mit `gleich()` vergleichen (gleiche Zeit). Namen fehlender Secrets nur ins Log, Antwort 503.
+- **Abmelden:** Normal nur dieses Gerät (`scope=local`). „Auf allen Geräten abmelden“ löscht zuerst die Push-Abos des Kontos.
+- **DOM:** `append()` schreibt `null` als Text. Optionale Kinder vorher mit `.filter(Boolean)` aussortieren.
+- **Prüfen mit Extremdaten:** Lange Namen, URLs ohne Leerzeichen, 30 Artikel, leere Listen. Nur per nachgebildeter Antwort im Browser, nie im Repo.
+
 - **Vor dem Abschluss:** Neue Ausgabe escapet? Neue Funktion → Rechte + Besitz geprüft? Neues HTML ohne Inline-JS? Fehlerfall getestet (fehlendes Secret, entzogene Rechte, parallele Anfragen)?
 
 ## Rollen
@@ -90,7 +102,7 @@ Jede Funktion ist ein Modul (z. B. `mangel`, `material`, `checkliste`, `verlauf`
 2. Modul in `web/js/module-liste.js` eintragen (name, label, icon, fuer: `tablet`/`mpg`/`admin`, bereich bzw. schalter). Tablet-Module mit gleichem `tab` teilen sich einen Reiter (z. B. „Melden“) und bekommen oben einen Umschalter.
 3. Formulare als Beschreibung für `BK.formular.bauen()` (`web/js/formular.js`) anlegen, nicht hart codieren
 4. Datenzugriff als Funktionen in `web/js/api.js` ergänzen
-5. Tabellen/Rechte als neue Datei in `supabase/migrations/` (fortlaufend nummeriert, aktuell bis 033): RLS-Regeln und `GRANT`. Schreiben nur über Funktionen. Edge Functions liegen in `supabase/functions/<name>/`.
+5. Tabellen/Rechte als neue Datei in `supabase/migrations/` (fortlaufend nummeriert, aktuell bis 037): RLS-Regeln und `GRANT`. Schreiben nur über Funktionen. Edge Functions liegen in `supabase/functions/<name>/`.
 6. Offline-Fall bedenken: Schreibaktionen vom Tablet über `BK.warteschlange`
 7. Neue App-Dateien in `web/sw.js` (Liste `DATEIEN`) eintragen und `VERSION` erhöhen
 8. UI für Mac und iPad prüfen (Touch-Größen, Hoch- und Querformat)

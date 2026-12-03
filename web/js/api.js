@@ -23,6 +23,7 @@
   function text(d, status) {
     const m = d && (d.message || d.msg || d.error_description || d.error);
     if (status === 400 && /Invalid login/i.test(m || '')) return 'E-Mail oder Passwort stimmt nicht.';
+    if (/Email not confirmed/i.test(m || '')) return 'Die E-Mail-Adresse ist noch nicht bestätigt. Bitte beim Admin melden.';
     if (/Anonymous sign-ins are disabled/i.test(m || '')) return 'Tablet-Kopplung ist auf dem Server noch nicht freigeschaltet.';
     if (status === 401) return 'Bitte neu anmelden.';
     if (status === 403 || (d && d.code === '42501')) return m && !/permission denied/i.test(m) ? m : 'Dafür fehlt die Berechtigung.';
@@ -115,13 +116,10 @@
     async anmelden(email, passwort) {
       setzeSitzung(await roh('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password: passwort }) }));
     },
-    // Demo (Migration 024/027): anonyme Sitzung wird MPGler, wenn die PIN stimmt. Liefert Fehlertext oder null.
-    async demoAnmelden(pin) {
-      if (!sitzung) setzeSitzung(await roh('/auth/v1/signup', { method: 'POST', body: JSON.stringify({ data: {} }) }));
-      return rpc('demo_anmelden', { p_pin: pin });
-    },
-    async abmelden() {
-      try { await mitLogin('/auth/v1/logout', { method: 'POST' }); } catch { /* egal */ }
+    // Nur diese Sitzung beenden; alle = auch alle anderen Geräte des Kontos (z. B. iPad verloren)
+    async abmelden(alle) {
+      try { await mitLogin('/auth/v1/logout?scope=' + (alle ? 'global' : 'local'), { method: 'POST' }); }
+      catch (e) { if (alle) throw e; }  // „Alle Geräte“ muss sicher geklappt haben
       setzeSitzung(null);
       cacheLeeren();
     },
@@ -256,6 +254,8 @@
       const j = sub.toJSON();
       return rpc('tablet_push_abo', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
     },
+    // Alle Push-Abos des eigenen Kontos (RLS: nur eigene), z. B. vor „Auf allen Geräten abmelden“
+    pushAbosAlleLoeschen: () => mitLogin('/rest/v1/push_abos?id=not.is.null', { method: 'DELETE' }),
     pushAboLoeschen: endpoint => mitLogin('/rest/v1/push_abos?endpoint=eq.' + encodeURIComponent(endpoint), { method: 'DELETE' }),
 
     // Wird nur von der Warteschlange benutzt

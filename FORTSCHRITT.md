@@ -526,3 +526,24 @@ Erledigt aus der alten Liste: Migrationen 007 und 010 sind eingespielt, „Neues
 - Neu `supabase/config.toml`: `verify_jwt = false` für beide Funktionen, damit die Einstellung beim Hochladen nicht zurückspringt.
 - 2026-11-23: gelaufen, `push-senden` und `aufraeumen` sind auf Supabase (Lauf #2). Supabase CLI fest auf 2.122.1, „latest“ scheiterte am GitHub-Abfragelimit.
 - Offen: Im Dashboard prüfen, dass bei beiden „Enforce JWT Verification“ aus ist. Push am echten Gerät testen.
+
+## Echter Login, PIN-Knopf weg (2026-12-03, bk-v87, Migrationen 035 + 036)
+- PIN-Knopf „Als MPGler anmelden“ entfernt. Anmelden nur mit E-Mail und Passwort. Konten legt nur der Admin im Supabase-Dashboard an.
+- 035 (ausgeführt, laut Nutzer): `demo_anmelden`, `intern.demo_versuche` und die PIN weg, anonyme MPGler-Profile gelöscht. 035 brachte auch einen zweiten Schritt für neue Geräte (Authenticator-App oder Gerät-Code).
+- 036: Zweiter Schritt auf Wunsch vorerst wieder entfernt (`geraet_code`, `geraet_bestaetigen`, `intern.sitzung_frei`, Tabellen `intern.geraete_*` weg). `intern.rolle()` gibt eine Rolle nur an Personen, die nicht anonym sind und deren Sitzung in `auth.sessions` noch besteht (Abmelden wirkt sofort). `ich()` wieder ohne `bestaetigen`.
+- Abmelden beendet nur noch die Sitzung dieses Geräts (`scope=local`), vorher alle Geräte des Kontos.
+- Offline-Start mit gespeichertem `bk_ich` nur noch, wenn darin eine Rolle oder ein Tablet steht.
+- Getestet in Chromium: Login-Formular, falsches Passwort (nachgebildete Antwort), Koppeln-Felder. Nicht getestet: echter Login, 036 auf Supabase, iPad.
+- Zur PWA-Installation mit PIN: nicht möglich, Installieren bietet der Browser immer an. Geschützt ist alles hinter dem Login.
+
+## Prüfung behoben: Login-Abläufe, Rechte, Grenzen, Edge Functions (2026-12-03, bk-v88, Migration 037)
+- Tablet-Übersicht: Kachel eines abgeschalteten Moduls erschien als Text „null“. Jetzt fehlt sie einfach (`uebersicht.js`).
+- Start: Gerät mit alter PIN-Sitzung (anonym, vorher MPGler) wird abgemeldet und zeigt „Anmelden“ statt „Tablet koppeln“. Person ohne Rolle sieht „Bitte neu anmelden …“ statt „kein Zugang eingerichtet“. Kaputter `bk_ich`-Eintrag bringt den Start nicht mehr zum Absturz (`gespeichert()` in `app.js`).
+- Login: Eigene Meldung bei unbestätigter E-Mail.
+- Einstellungen › Konto: „Auf allen Geräten abmelden“ (löscht erst alle Push-Abos des Kontos, dann `logout?scope=global`; bei Fehler bleibt man angemeldet und sieht eine Meldung).
+- Seitenleiste: langer Name einzeilig mit „…“, voller Name als Tooltip. Ampel-Abzeichen bricht nicht mehr um. Mac-Filterknöpfe 24 px hoch (WCAG-Minimum). Erfolgs-Animation ohne Überschwingen. Vorlage: aktiver Bereich mit Hintergrund statt Seitenstreifen, gezogene Zeile ohne Streifen (Rahmen bleibt).
+- Edge Functions `push-senden` und `aufraeumen`: Secret-Vergleich in gleicher Zeit. `push-senden` nennt fehlende Secrets nur noch im Log (503 „Nicht eingerichtet“). Noch nicht deployt.
+- Migration 037: kein `TRUNCATE`/`TRIGGER`/`REFERENCES` mehr für `anon`/`authenticated`. CHECK-Grenzen wie in den Formularen (Gegenstand 200, Gerät 120, Beschreibung 2000, Gemeldet von 100, Artikel 1–120, Größe 40, Menge 1–999, Erhalten 0–999). Anonyme Konten ohne Tablet gelöscht.
+- Bewusst nicht geändert: Mac-Tabellen scrollen waagerecht, wenn der Inspektor offen ist (Inspektor ist in der Breite ziehbar). Feste Farben in `komponenten.css` sind fast nur `#fff`/`#000` auf farbigen Flächen.
+- Getestet in Chromium mit nachgebildeten Antworten: Kacheln mit einem Modul, alte PIN-Sitzung, kaputtes `bk_ich`, Person ohne Rolle, „Auf allen Geräten abmelden“ (DELETE push_abos, dann logout global). Nicht getestet: echter Login, 037 auf Supabase, Edge Functions, iPad.
+- 035, 036 und 037 sind ausgeführt (laut Nutzer, 2026-12-03), 037 in Supabase geprüft (8 CHECKs, keine breiten Rechte, 1 anonymes Konto = Tablet). Edge Functions noch neu hochladen.
