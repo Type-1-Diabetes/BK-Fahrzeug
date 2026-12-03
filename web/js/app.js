@@ -536,9 +536,10 @@
     inhalt.fokus.focus();
   }
 
-  // Anmelden mit E-Mail und Passwort. Konten legt der Admin an (Migration 035).
+  // Anmelden mit Benutzername (oder E-Mail) und Passwort. Konten legt der Admin an (Migration 035).
   function anmeldeFormular(fehler) {
-    const mail = el('input.tf', { type: 'email', autocomplete: 'username', required: true, placeholder: 'E-Mail', 'aria-label': 'E-Mail' });
+    const mail = el('input.tf', { type: 'text', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', required: true, maxlength: 100,
+      placeholder: 'Benutzername', 'aria-label': 'Benutzername' });
     const pw = el('input.tf', { type: 'password', autocomplete: 'current-password', required: true, placeholder: 'Passwort', 'aria-label': 'Passwort' });
     const knopf = el('button.btn', { type: 'submit' }, 'Anmelden');
     const form = el('form', { onsubmit: async e => {

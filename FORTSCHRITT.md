@@ -547,3 +547,13 @@ Erledigt aus der alten Liste: Migrationen 007 und 010 sind eingespielt, „Neues
 - Bewusst nicht geändert: Mac-Tabellen scrollen waagerecht, wenn der Inspektor offen ist (Inspektor ist in der Breite ziehbar). Feste Farben in `komponenten.css` sind fast nur `#fff`/`#000` auf farbigen Flächen.
 - Getestet in Chromium mit nachgebildeten Antworten: Kacheln mit einem Modul, alte PIN-Sitzung, kaputtes `bk_ich`, Person ohne Rolle, „Auf allen Geräten abmelden“ (DELETE push_abos, dann logout global). Nicht getestet: echter Login, 037 auf Supabase, Edge Functions, iPad.
 - 035, 036 und 037 sind ausgeführt (laut Nutzer, 2026-12-03), 037 in Supabase geprüft (8 CHECKs, keine breiten Rechte, 1 anonymes Konto = Tablet). Edge Functions neu hochgeladen (Lauf 47167595262), beide lehnen ein falsches Secret mit 401 ab. Alte Branches gelöscht (alle in main enthalten).
+
+## Abgelaufene Sitzung: „Bitte neu anmelden.“ (2026-12-03, bk-v89)
+- Kann die Sitzung nicht erneuert werden (z. B. Konto gelöscht, Refresh-Token weg), zeigt die Startseite „Bitte neu anmelden.“ statt „Hat nicht geklappt“ (`erneuern()` in `api.js`). Getestet in Chromium mit echtem Refresh-Fehler vom Server.
+
+## Login mit Benutzername, Demo-Daten auf null (2026-12-03, bk-v90, Migration 038)
+- Login-Feld „Benutzername“. Ohne @ macht `api.anmelden()` daraus `name@bk-fahrzeug.invalid` (klein geschrieben), mit @ bleibt es eine E-Mail. Konto anlegen: Dashboard › Authentication › Users › Add user mit `name@bk-fahrzeug.invalid`, „Auto confirm user“ an, danach MPGler-Profil per SQL. Passwort vergessen: im SQL Editor neu setzen (keine Mail).
+- Migration 038 (ausgeführt, geprüft): alle KTW, Tablets, Meldungen, Unfälle, Checklisten, Geräte, Nachrichten, Verlauf und Fehlversuch-Zähler gelöscht. Behalten: Wachen Osdorf und Bergedorf, Checkliste „KTW Standard“ (25 Bereiche, 186 Positionen), 7 Gerätearten, Standard-Frist, Entkoppel-PIN, Aufräum-Job. Konten hat der Nutzer im Dashboard gelöscht.
+- Getestet in Chromium: „Daniel“ wird zu `daniel@bk-fahrzeug.invalid`, E-Mail bleibt unverändert, Fehlermeldung „Benutzername oder Passwort stimmt nicht.“
+- Konto `daniel@bk-fahrzeug.invalid` angelegt (Nutzer), MPGler-Profil „Daniel“ mit beiden Wachen eingetragen (geprüft).
+- Migration 039: `select intern.mpgler('name');` im SQL Editor trägt ein Dashboard-Konto als MPGler ein (nicht über die App aufrufbar). Noch nicht ausgeführt.

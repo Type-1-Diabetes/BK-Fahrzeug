@@ -22,7 +22,7 @@
   // Fehlertexte vom Server in verständliche Sätze
   function text(d, status) {
     const m = d && (d.message || d.msg || d.error_description || d.error);
-    if (status === 400 && /Invalid login/i.test(m || '')) return 'E-Mail oder Passwort stimmt nicht.';
+    if (status === 400 && /Invalid login/i.test(m || '')) return 'Benutzername oder Passwort stimmt nicht.';
     if (/Email not confirmed/i.test(m || '')) return 'Die E-Mail-Adresse ist noch nicht bestätigt. Bitte beim Admin melden.';
     if (/Anonymous sign-ins are disabled/i.test(m || '')) return 'Tablet-Kopplung ist auf dem Server noch nicht freigeschaltet.';
     if (status === 401) return 'Bitte neu anmelden.';
@@ -54,7 +54,8 @@
       try {
         setzeSitzung(await roh('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: sitzung.refresh_token }) }));
       } catch (e) {
-        if (e.status === 400 || e.status === 401) setzeSitzung(null);
+        // Sitzung auf dem Server weg (z. B. Konto gelöscht): als „abgemeldet“ melden
+        if (e.status === 400 || e.status === 401) { setzeSitzung(null); throw new ApiFehler('Bitte neu anmelden.', 401); }
         throw e;
       } finally { erneuernLaeuft = null; }
     })();
@@ -113,7 +114,9 @@
     // Anmeldung ---------------------------------------------------------
     hatSitzung: () => !!sitzung,
     istAnonym: () => !!(sitzung && sitzung.user && sitzung.user.is_anonymous),
-    async anmelden(email, passwort) {
+    // Benutzername ohne @ wird zur internen Adresse (Konto im Dashboard: name@bk-fahrzeug.invalid)
+    async anmelden(name, passwort) {
+      const email = name.includes('@') ? name : name.toLowerCase() + '@bk-fahrzeug.invalid';
       setzeSitzung(await roh('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password: passwort }) }));
     },
     // Nur diese Sitzung beenden; alle = auch alle anderen Geräte des Kontos (z. B. iPad verloren)

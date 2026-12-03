@@ -86,6 +86,7 @@ Nach https://github.com/multica-ai/andrej-karpathy-skills (CLAUDE.md). Bei klein
 - **Grenzen doppelt:** Jedes `max`/`maxlength` im Formular hat dieselbe Grenze als `CHECK` oder Prüfung in der Datenbank (Migration 037). Neue Felder: beides anlegen.
 - **Rechte knapp:** Neue Tabellen bekommen nur `SELECT` (bzw. was nötig ist). Nie `TRUNCATE`, `TRIGGER`, `REFERENCES` an `anon`/`authenticated`.
 - **Edge Functions:** Secret mit `gleich()` vergleichen (gleiche Zeit). Namen fehlender Secrets nur ins Log, Antwort 503.
+- **Konten:** Login per Benutzername, intern `name@bk-fahrzeug.invalid` (`api.anmelden`). Anlegen nur im Dashboard (Auto confirm), dann `select intern.mpgler('name');` (Migration 039). Keine Selbst-Registrierung.
 - **Abmelden:** Normal nur dieses Gerät (`scope=local`). „Auf allen Geräten abmelden“ löscht zuerst die Push-Abos des Kontos.
 - **DOM:** `append()` schreibt `null` als Text. Optionale Kinder vorher mit `.filter(Boolean)` aussortieren.
 - **Prüfen mit Extremdaten:** Lange Namen, URLs ohne Leerzeichen, 30 Artikel, leere Listen. Nur per nachgebildeter Antwort im Browser, nie im Repo.
@@ -102,7 +103,7 @@ Jede Funktion ist ein Modul (z. B. `mangel`, `material`, `checkliste`, `verlauf`
 2. Modul in `web/js/module-liste.js` eintragen (name, label, icon, fuer: `tablet`/`mpg`/`admin`, bereich bzw. schalter). Tablet-Module mit gleichem `tab` teilen sich einen Reiter (z. B. „Melden“) und bekommen oben einen Umschalter.
 3. Formulare als Beschreibung für `BK.formular.bauen()` (`web/js/formular.js`) anlegen, nicht hart codieren
 4. Datenzugriff als Funktionen in `web/js/api.js` ergänzen
-5. Tabellen/Rechte als neue Datei in `supabase/migrations/` (fortlaufend nummeriert, aktuell bis 037): RLS-Regeln und `GRANT`. Schreiben nur über Funktionen. Edge Functions liegen in `supabase/functions/<name>/`.
+5. Tabellen/Rechte als neue Datei in `supabase/migrations/` (fortlaufend nummeriert, aktuell bis 039): RLS-Regeln und `GRANT`. Schreiben nur über Funktionen. Edge Functions liegen in `supabase/functions/<name>/`.
 6. Offline-Fall bedenken: Schreibaktionen vom Tablet über `BK.warteschlange`
 7. Neue App-Dateien in `web/sw.js` (Liste `DATEIEN`) eintragen und `VERSION` erhöhen
 8. UI für Mac und iPad prüfen (Touch-Größen, Hoch- und Querformat)
