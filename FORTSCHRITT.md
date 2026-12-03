@@ -556,4 +556,4 @@ Erledigt aus der alten Liste: Migrationen 007 und 010 sind eingespielt, „Neues
 - Migration 038 (ausgeführt, geprüft): alle KTW, Tablets, Meldungen, Unfälle, Checklisten, Geräte, Nachrichten, Verlauf und Fehlversuch-Zähler gelöscht. Behalten: Wachen Osdorf und Bergedorf, Checkliste „KTW Standard“ (25 Bereiche, 186 Positionen), 7 Gerätearten, Standard-Frist, Entkoppel-PIN, Aufräum-Job. Konten hat der Nutzer im Dashboard gelöscht.
 - Getestet in Chromium: „Daniel“ wird zu `daniel@bk-fahrzeug.invalid`, E-Mail bleibt unverändert, Fehlermeldung „Benutzername oder Passwort stimmt nicht.“
 - Konto `daniel@bk-fahrzeug.invalid` angelegt (Nutzer), MPGler-Profil „Daniel“ mit beiden Wachen eingetragen (geprüft).
-- Migration 039: `select intern.mpgler('name');` im SQL Editor trägt ein Dashboard-Konto als MPGler ein (nicht über die App aufrufbar). Noch nicht ausgeführt.
+- Migration 039: `select intern.mpgler('name');` im SQL Editor trägt ein Dashboard-Konto als MPGler ein (nicht über die App aufrufbar). Ausgeführt (laut Nutzer), geprüft: nicht für anon/authenticated ausführbar. Anleitung in `README.md`.
