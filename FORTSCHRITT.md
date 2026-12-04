@@ -593,3 +593,8 @@ Erledigt aus der alten Liste: Migrationen 007 und 010 sind eingespielt, „Neues
 - Fehler aus bk-v92 behoben: Klasse `leer` an Tabellenzellen (Geräte „Keine“/„–“, Vorlage Hinweis „–“) bekam am PC die globale `.leer`-Regel (zentriert, 60 px Abstand) und stand verschoben. Heißt jetzt `ohne-wert`.
 - Inspektor-Knopfleiste (Mängel, Unfallberichte, Geräte, Vorlage …): Knöpfe füllen jede Zeile, umgebrochene Zeilen sind bündig (vorher rechtsbündig mit Lücken).
 - Am PC geprüft (1280×800, Testdaten): Geräte, Tablets, Vorlage, Fahrzeug-Akte, Nachrichten, Mängel. Sonst keine der Handy-Fehler am PC. Bekannt, unverändert: Vorlage-Tabelle wird bei offenem Inspektor rechts abgeschnitten (scrollt waagerecht).
+
+## Startanimation (2026-12-04, bk-v94)
+- Richtung D aus dem Artifact „BK Fahrzeug – Startanimation“: Logo mit rotem Ring und Schriftzug, ab 1,28 s fliegt das Logo an das sichtbare Logo der App (Mac-Seitenleiste, Anmeldung). Kein sichtbares Ziel (Handy, Tablet-Ansicht): Logo blendet in der Mitte aus. Ende nach 2 s.
+- Neue Datei `js/start-animation.js` (vor `dom.js` geladen, ohne Abhängigkeiten), Stil in `komponenten.css` (Block „Startanimation“), in `sw.js` eingetragen. Läuft bei jedem Laden der Seite. Tippen, Klick oder Taste überspringt (0,15 s Ausblenden). „Bewegung reduzieren“: keine Animation. Dunkel: Hintergrund `--bg`, Schriftzug weiß.
+- Getestet in Chromium mit nachgebildeten Antworten: Mac 1280×800 (Flug in die Seitenleiste), Handy 412×900 (Ausblenden), Anmeldung 412×900 (Flug zum großen Logo). Decke ist danach entfernt. Nicht auf echtem Gerät.

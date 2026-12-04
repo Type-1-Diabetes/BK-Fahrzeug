@@ -833,3 +833,19 @@ button, a, [role="button"], [role="tab"], .tile, .vr, .si { touch-action: manipu
 .nachricht-fenster .nachricht .t p { font-size: 19px; }
 .nachricht-fenster .nachricht .btn { align-self: center; min-height: 50px; padding: 0 20px; font-size: 17px; }
 @media (prefers-reduced-motion: reduce) { .nachricht-fenster, .nachricht-stapel { animation: none; } }
+
+/* Startanimation (js/start-animation.js): Logo, roter Ring, Schriftzug; Logo fliegt danach an seinen Platz */
+.start-decke { position: fixed; inset: 0; z-index: 200; background: var(--bg); display: grid; place-items: center; pointer-events: none; }
+.start-mitte { display: flex; flex-direction: column; align-items: center; }
+.start-logo { position: relative; width: 150px; height: 150px; will-change: transform; }
+.start-logo img { display: block; width: 100%; height: 100%; opacity: 0; transform: scale(.92); animation: start-ein .64s cubic-bezier(.22,1,.36,1) forwards; }
+.start-ring { position: absolute; inset: -8%; width: 116%; height: 116%; transform: rotate(-90deg); }
+.start-ring circle { fill: none; stroke: var(--red); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 390; stroke-dashoffset: 390; animation: start-ring .8s cubic-bezier(.65,0,.35,1) .19s forwards; }
+.start-wort { margin-top: 22px; text-align: center; }
+.start-wort b, .start-wort span { display: block; opacity: 0; transform: translateY(8px); }
+.start-wort b { font-size: 24px; color: var(--navy2); letter-spacing: -.01em; animation: start-ein .51s cubic-bezier(.22,1,.36,1) .48s forwards; }
+.start-wort span { margin-top: 5px; font-size: 11px; font-weight: 600; letter-spacing: .32em; text-transform: uppercase; color: var(--red); animation: start-ein .51s cubic-bezier(.22,1,.36,1) .58s forwards; }
+:root[data-theme="dark"] .start-wort b { color: #fff; }
+@media (max-width: 600px) { .start-logo { width: 118px; height: 118px; } }
+@keyframes start-ein { to { opacity: 1; transform: none; } }
+@keyframes start-ring { to { stroke-dashoffset: 0; } }
