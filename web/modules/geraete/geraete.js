@@ -28,8 +28,8 @@ BK.modul('geraete', {
       leeren(tbody);
       if (!l.length) tbody.append(el('tr', el('td.mleer', { colspan: 4 }, typen.length ? 'Nichts gefunden.' : 'Noch keine Geräteart.')));
       for (const t of l) tbody.append(el('tr', { dataset: { id: t.id }, class: t.id === gewaehlt ? 'sel' : null, onclick: () => waehlen(t.id) },
-        el('td', t.name), el('td', t.hersteller || '–'), el('td', PRUEF[t.pruefart || '']),
-        el('td', imEinsatz.get(t.id) ? `${imEinsatz.get(t.id)} KTW` : '–')));
+        el('td', t.name), el('td', t.hersteller || '–'), el('td', { class: t.pruefart ? null : 'leer' }, PRUEF[t.pruefart || '']),
+        el('td', { class: imEinsatz.get(t.id) ? null : 'leer' }, imEinsatz.get(t.id) ? `${imEinsatz.get(t.id)} KTW` : '–')));
       inspektor();
     }
     suche.oninput = zeichnen;

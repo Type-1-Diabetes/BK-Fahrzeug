@@ -95,7 +95,7 @@
               el('button.pbtn.rot', { type: 'button', onclick: e => { e.stopPropagation(); bereichLoeschen(t.b); } }, 'Löschen')))));
           t.b.positionen.forEach((p, j) => tbody.append(el('tr', { dataset: { id: p.id, bereich: t.b.id }, class: p.id === positionId ? 'sel' : null, onclick: () => waehlen(p.id) },
             el('td.vo-griff', { title: 'Ziehen zum Verschieben, auch in einen anderen Bereich links' }, icon('griff')),
-            el('td.num', String(++nr)), el('td', p.artikel + (p.optional ? ' (falls vorhanden)' : '')), el('td.vo-hinweis', [BK.lfd(p).text, BK.lfd(p).frist].filter(Boolean).join(' · ') || '–'), el('td', p.wo || '–'),
+            el('td.num', String(++nr)), el('td', p.artikel + (p.optional ? ' (falls vorhanden)' : '')), el('td', { class: 'vo-hinweis' + ([BK.lfd(p).text, BK.lfd(p).frist].some(Boolean) ? '' : ' leer') }, [BK.lfd(p).text, BK.lfd(p).frist].filter(Boolean).join(' · ') || '–'), el('td', p.wo || '–'),
             el('td.num', String(p.soll)), el('td', PRUEF[p.pruefart] || p.pruefart),
             el('td.num', el('span.vo-pfeile',
               el('button.tb', { type: 'button', title: 'Nach oben (⌥↑)', 'aria-label': p.artikel + ' nach oben', disabled: j === 0, onclick: e => { e.stopPropagation(); schieben('position', p.id, -1); } }, icon('chevU')),

@@ -224,7 +224,7 @@ BK.modul('fahrzeuge', {
       const stk = akte.querySelector('[data-stk]');
       if (stk) stk.textContent = naechste ? `${naechste.name} · ${new Date(naechste.pruefung_bis).toLocaleDateString('de-DE', { month: '2-digit', year: 'numeric' })}` : '–';
 
-      const tabelle = (kopf, zeilen, leer) => el('table.tab',
+      const tabelle = (kopf, zeilen, leer, klasse) => el('table', { class: 'tab ' + (klasse || '') },
         el('thead', el('tr', kopf.map(k => el('th', k)))),
         el('tbody', zeilen.length ? zeilen : el('tr', el('td.mleer', { colspan: kopf.length }, leer))));
 
@@ -240,7 +240,7 @@ BK.modul('fahrzeuge', {
           cs.map(c => el('tr', el('td', BK.fristen.zeitraumText(c.zeitraum)), el('td', BK.datum(c.begonnen_am)),
             el('td', c.abgeschlossen_am ? BK.datum(c.abgeschlossen_am) : '–'), el('td', [c.mitarbeiter1, c.mitarbeiter2].filter(Boolean).join(', ') || '–'),
             el('td', c.abgeschlossen_am ? String(c.eintraege.filter(e => !e.nicht_geprueft).length) + (c.eintraege.some(e => e.nicht_geprueft) ? ` · ${c.eintraege.filter(e => e.nicht_geprueft).length} nicht geprüft` : '') : '–'), el('td', c.gegengezeichnet_am ? BK.datum(c.gegengezeichnet_am, false) : '–'))),
-          'Noch keine Checkliste.'));
+          'Noch keine Checkliste.', 'tab-titel1'));
       } else if (reiter === 'geraete') {
         inhalt.append(
           el('div.fz-geraete-kopf', el('button.pbtn.def', { type: 'button', onclick: () => geraetDialog(f, null) }, BK.icon('plus'), 'Gerät hinzufügen')),
@@ -248,7 +248,7 @@ BK.modul('fahrzeuge', {
             geraete.map(g => el('tr', { dataset: { klick: '' }, title: 'Bearbeiten', onclick: () => geraetDialog(f, g) },
               el('td', g.name), el('td', g.seriennummer || '–'), el('td', g.hersteller || '–'), el('td', (g.pruefart || '–').toUpperCase()),
               el('td', { class: g.pruefung_bis && new Date(g.pruefung_bis) < jetzt ? 'red' : null }, g.pruefung_bis ? BK.datum(g.pruefung_bis, false) : '–'))),
-            'Noch kein Gerät.'));
+            'Noch kein Gerät.', 'tab-titel1'));
       } else {
         try {
           if (verlauf instanceof Error) throw verlauf;

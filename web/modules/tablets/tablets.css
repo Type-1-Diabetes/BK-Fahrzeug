@@ -23,6 +23,7 @@
 /* Handy: Karte je Tablet, Knöpfe in eigener Zeile */
 @media (max-width: 600px) {
   .tablets-inhalt table.tab td { height: auto; padding: 0; border-bottom: 0; }
-  .huelle-mac .tablets-inhalt table.tab td:last-child:not([colspan]) { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px; text-align: left; margin-top: 6px; }
-  .tablets-inhalt td .pbtn + .pbtn { margin-left: 0; }
+  .huelle-mac .tablets-inhalt table.tab td:last-child:not([colspan]) { flex: 1 1 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: left; margin-top: 6px; }
+  .huelle-mac .tablets-inhalt td:last-child .pbtn { justify-content: center; }
+  .huelle-mac .tablets-inhalt table.tab td .pbtn + .pbtn { margin-left: 0; }
 }

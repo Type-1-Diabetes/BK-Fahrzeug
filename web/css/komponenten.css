@@ -681,9 +681,9 @@ button.veh:active { background: var(--fill); }
   .huelle-mac.seite-offen .seite-abdeckung { display: block; position: fixed; inset: 0; z-index: 59; background: rgba(0,0,0,.25); }
   .huelle-mac .mbody:has(> .vlist) { flex-direction: column; }
   .huelle-mac .mbody > .vlist { width: auto; flex: 1; border: 0; }
-  .huelle-mac .mbody:has(> .vlist) > .vfile { display: none; }
+  .huelle-mac .mbody:has(> .vlist) > .vfile, .huelle-mac .mbody:has(> .vlist) > .tablewrap { display: none; }
   .huelle-mac .mbody.akte-offen > .vlist { display: none; }
-  .huelle-mac .mbody.akte-offen > .vfile { display: block; flex: 1; }
+  .huelle-mac .mbody.akte-offen > .vfile, .huelle-mac .mbody.akte-offen > .tablewrap { display: block; flex: 1; }
   .huelle-mac .mbody.akte-offen > .zur-liste { display: inline-flex; align-self: flex-start; margin: 8px 8px 0; color: var(--brand); }
   /* Tabelle mit Inspektor (Mängel): Inspektor als Blatt von rechts */
   .huelle-mac .mbody > .insp { position: fixed; z-index: 50; inset: 0 0 0 auto; width: min(440px, 92vw); max-height: none;
@@ -753,9 +753,14 @@ button, a, [role="button"], [role="tab"], .tile, .vr, .si { touch-action: manipu
   .huelle-mac .tab-unfaelle td:nth-child(4)::before { content: "Verletzte: "; }
   .huelle-mac .tab-ausgabe td:nth-child(4)::after { content: " Artikel"; }
   .huelle-mac .tab-gegenz td:nth-child(4)::before { content: "Abweichungen: "; }
+  .huelle-mac .tab-nachrichten td:nth-child(5)::before { content: "Gelesen: "; }
+  /* Erste Spalte ist der Titel (Geräte, Tablets, Akte): ganze Zeile, der Rest klein darunter */
+  .huelle-mac .tab-titel1 td:nth-child(1) { flex: 1 1 100%; font-size: 15px; font-weight: 500; color: var(--label); }
+  .huelle-mac .tab-titel1 td:nth-child(2) { flex: 1 1 0; min-width: 0; font-size: 13px; font-weight: 400; color: var(--label2); }
+  .huelle-mac .tab-titel1 td.leer { display: none; }
   /* Knöpfe, Auswahl und Export der Kopfleiste in eigene Zeile unter den Titel */
   .huelle-mac .tool:has(> .pbtn, > select, > .auswahl-knopf, > [data-export], > [data-csv])::after { content: ""; order: 3; flex-basis: 100%; }
-  .huelle-mac .tool > .pbtn { order: 4; flex: 1 1 auto; }
+  .huelle-mac .tool > .pbtn { order: 4; flex: 1 1 0; justify-content: center; }
   .huelle-mac .tool > [data-export], .huelle-mac .tool > [data-csv], .huelle-mac .tool > [data-pdf] { order: 4; }
   .huelle-mac .tool h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .huelle-mac .tool .search { order: 6; flex: 1 1 100%; width: auto; max-width: none; height: 40px; font-size: 16px; }
@@ -779,7 +784,10 @@ button, a, [role="button"], [role="tab"], .tile, .vr, .si { touch-action: manipu
   .huelle-mac .tabs { overflow-x: auto; scrollbar-width: none; }
   .huelle-mac .tabs button { flex: none; }
   .huelle-mac .mbody > .insp { width: 100vw !important; border-left: 0; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+  /* Knöpfe gleich breit und bündig, Hinweis „Nicht gespeichert“ in eigener Zeile */
   .huelle-mac .insp .acts { flex-wrap: wrap; }
+  .huelle-mac .insp .acts > .pbtn { flex: 1 1 0; justify-content: center; }
+  .huelle-mac .insp .acts > .ungesichert { flex-basis: 100%; }
   .huelle-mac .kv { grid-template-columns: 1fr; gap: 2px 0; }
   .huelle-mac .kv > span.l, .huelle-mac .kv > label { line-height: 1.3; margin-top: 8px; text-align: left; }
   .fz-liste { padding: 4px 12px 24px; }

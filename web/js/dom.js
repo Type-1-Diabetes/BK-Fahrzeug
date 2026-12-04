@@ -9,6 +9,9 @@
     h.dataset.themeWechsel = '';
     if (dunkel) h.dataset.theme = 'dark'; else delete h.dataset.theme;
     try { dunkel ? localStorage.setItem('bk_theme', 'dark') : localStorage.removeItem('bk_theme'); } catch { /* privat */ }
+    // Statusleiste mitfärben (auch beim Umschalten in den Einstellungen)
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.content = dunkel ? '#1c1c1e' : '#f2f2f7';
     requestAnimationFrame(() => requestAnimationFrame(() => delete h.dataset.themeWechsel));
   };
   // Neuen Inhalt einblenden (art: von-rechts, von-links, von-oben, von-unten, ein). Klasse neu setzen startet die Animation.

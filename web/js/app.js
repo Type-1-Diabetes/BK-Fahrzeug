@@ -193,7 +193,7 @@
   // Farbe der Statusleiste passend zu Hell/Dunkel
   function statusleiste() {
     const m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.content = document.documentElement.dataset.theme === 'dark' ? '#000000' : '#f2f2f7';
+    if (m) m.content = document.documentElement.dataset.theme === 'dark' ? '#1c1c1e' : '#f2f2f7';
   }
   statusleiste();
 
@@ -442,7 +442,7 @@
     if (tool) tool.prepend(el('button.tb.seite-knopf', { type: 'button', 'aria-label': 'Bereiche zeigen', title: 'Bereiche',
       onclick: () => app.classList.toggle('seite-offen') }, icon('menu')));
     for (const body of ziel.querySelectorAll('.mbody')) {
-      if (!body.querySelector(':scope > .vlist') || !body.querySelector(':scope > .vfile')) continue;
+      if (!body.querySelector(':scope > .vlist') || !body.querySelector(':scope > .vfile, :scope > .tablewrap')) continue;
       body.prepend(el('button.tb.zur-liste', { type: 'button', onclick: () => body.classList.remove('akte-offen') }, icon('chevL'), 'Liste'));
       body.addEventListener('click', e => { if (e.target.closest('.vlist .vr')) setTimeout(() => body.classList.add('akte-offen')); });
     }

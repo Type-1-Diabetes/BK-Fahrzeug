@@ -53,14 +53,15 @@ tr.zieht { outline: 1.5px solid var(--navy2); outline-offset: -1.5px; }
 /* Handy: Position als Karte (Griff, Artikel, Pfeile; darunter Hinweis, Wo, Soll, Prüfung) */
 @media (max-width: 600px) {
   .huelle-mac tbody[data-positionen] > tr[data-id] > td:nth-child(2) { display: none; }
-  .huelle-mac tbody[data-positionen] > tr[data-id] > td:nth-child(3) { order: 1; flex: 1 1 0; min-width: 0; font-size: 15px; font-weight: 500; color: var(--label); }
+  .huelle-mac tbody[data-positionen] > tr[data-id] > td:nth-child(3) { order: 1; flex: 1 1 0; min-width: calc(100% - 190px); font-size: 15px; font-weight: 500; color: var(--label); }
   .huelle-mac tbody[data-positionen] > tr[data-id] > td:nth-child(8) { order: 2; }
   .huelle-mac tbody[data-positionen] > tr[data-id] > td:nth-child(n+4):nth-child(-n+7) { order: 3; }
   .huelle-mac tbody[data-positionen] > tr[data-id] > td:nth-child(4) { flex: 1 1 100%; max-width: none; padding-left: 40px; }
   .huelle-mac tbody[data-positionen] > tr[data-id] > td:nth-child(5) { padding-left: 40px; }
   .huelle-mac tbody[data-positionen] > tr.sel td { color: #fff; }
+  .huelle-mac tbody[data-positionen] > tr[data-id] > td.leer { display: none; }
+  .huelle-mac tbody[data-positionen] > tr[data-id] > td:nth-child(6)::before { content: "Soll "; }
+  /* Kopf: Name über die ganze Breite, darunter Pfeile und Knöpfe */
   .vo-kopf { flex-wrap: wrap; }
-  /* Bereiche und Positionen scrollen zusammen, keine abgeschnittene Liste oben */
-  .huelle-mac .mbody:has(tbody[data-positionen]) { overflow: auto; }
-  .huelle-mac .mbody:has(tbody[data-positionen]) > .vlist, .huelle-mac .mbody:has(tbody[data-positionen]) > .tablewrap { flex: none; overflow: visible; }
+  .vo-kopf h2 { flex: 1 1 100%; }
 }
