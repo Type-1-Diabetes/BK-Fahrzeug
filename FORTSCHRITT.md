@@ -598,3 +598,10 @@ Erledigt aus der alten Liste: Migrationen 007 und 010 sind eingespielt, „Neues
 - Richtung D aus dem Artifact „BK Fahrzeug – Startanimation“: Logo mit rotem Ring und Schriftzug, ab 1,28 s fliegt das Logo an das sichtbare Logo der App (Mac-Seitenleiste, Anmeldung). Kein sichtbares Ziel (Handy, Tablet-Ansicht): Logo blendet in der Mitte aus. Ende nach 2 s.
 - Neue Datei `js/start-animation.js` (vor `dom.js` geladen, ohne Abhängigkeiten), Stil in `komponenten.css` (Block „Startanimation“), in `sw.js` eingetragen. Läuft bei jedem Laden der Seite. Tippen, Klick oder Taste überspringt (0,15 s Ausblenden). „Bewegung reduzieren“: keine Animation. Dunkel: Hintergrund `--bg`, Schriftzug weiß.
 - Getestet in Chromium mit nachgebildeten Antworten: Mac 1280×800 (Flug in die Seitenleiste), Handy 412×900 (Ausblenden), Anmeldung 412×900 (Flug zum großen Logo). Decke ist danach entfernt. Nicht auf echtem Gerät.
+
+## Hinweis „Neue Version verfügbar“ (2026-12-04, bk-v95)
+- Neue Datei `js/update.js`: erkennt neue Versionen über Service-Worker-Ereignisse und zusätzlich durch Vergleich der `VERSION` aus `sw.js` (frisch vom Server, beim Zurückholen der App und alle 30 min; Grund: iOS bemerkt neue Service Worker in installierten Apps teils nicht). Fenster unten rechts (Handy: volle Breite) mit „Später“ und „Neu laden“. „Neu laden“ fragt bei ungespeicherten Änderungen (`BK.vorVerlassen`), lässt die wartende Version übernehmen, leert den App-Speicher und lädt einmal neu. Nicht über offenen Formularen/Dialogen (wartet).
+- `sw.js`: kein automatisches `skipWaiting` mehr, nur auf Nachricht `weiter`. Erster Start übernimmt wie bisher.
+- Regel in `CLAUDE.md`: `VERSION` nur nach Rückfrage erhöhen.
+- Getestet in Chromium (Mac 1280×800, Handy 412×900): VERSION auf dem Server geändert → Fenster erscheint, „Neu laden“ lädt einmal neu, neuer Speicher aktiv. Nicht auf echtem iPad.
+- Übergang: Geräte mit bk-v94 übernehmen die nächste Version noch von selbst (alter Service Worker), ab dann gilt das Fenster.

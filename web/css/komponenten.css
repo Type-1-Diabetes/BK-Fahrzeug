@@ -849,3 +849,13 @@ button, a, [role="button"], [role="tab"], .tile, .vr, .si { touch-action: manipu
 @media (max-width: 600px) { .start-logo { width: 118px; height: 118px; } }
 @keyframes start-ein { to { opacity: 1; transform: none; } }
 @keyframes start-ring { to { stroke-dashoffset: 0; } }
+
+/* Hinweis „Neue Version verfügbar“ (js/update.js) */
+.update-hinweis { position: fixed; z-index: 150; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); width: min(360px, calc(100% - 32px)); box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border-radius: 14px; background: var(--bg2); box-shadow: 0 0 0 .5px var(--sep), var(--schatten-fenster); animation: von-unten .2s cubic-bezier(.25,1,.5,1) both; }
+.update-text b { display: block; font-size: 15px; }
+.update-text span { display: block; margin-top: 2px; font-size: 13px; color: var(--label2); }
+.update-knoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.update-knoepfe .pbtn { height: 36px; font-size: 14px; border-radius: 8px; }
+@media (pointer: coarse) { .update-knoepfe .pbtn { height: 44px; font-size: 15px; } }
+@media (max-width: 600px) { .update-hinweis { left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); width: auto; } }

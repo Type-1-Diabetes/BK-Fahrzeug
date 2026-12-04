@@ -25,6 +25,7 @@ Nach https://github.com/multica-ai/andrej-karpathy-skills (CLAUDE.md). Bei klein
 - Release läuft über Tag `v*` (`.github/workflows/release.yml`): schlank, keine Tests, Artefakte 1 Tag.
 - Ein Push allein aktualisiert die Website nicht. Nur Website/PWA: Actions › Release › Run workflow ohne Version (`gh workflow run release.yml`). Edge Functions: Actions › Edge Functions.
 - Vor der Arbeit `git fetch` und prüfen, dass der Branch auf dem Stand von `origin/main` ist. Sonst fehlen Migrationen und Nummern doppeln sich.
+- **`VERSION` in `web/sw.js`:** Bei jeder Änderung an App-Dateien fragen, ob die Versionsnummer erhöht werden soll. Erst nach Ja ändern. Eine neue Nummer zeigt allen Geräten „Neue Version verfügbar“ (`js/update.js`).
 - Zeilenenden einer Datei beim Bearbeiten beibehalten (App-Dateien meist CRLF). Nach `sed -i` oder Skripten mit `file` prüfen.
 
 ## Antworten
@@ -114,7 +115,7 @@ Jede Funktion ist ein Modul (z. B. `mangel`, `material`, `checkliste`, `verlauf`
 4. Datenzugriff als Funktionen in `web/js/api.js` ergänzen
 5. Tabellen/Rechte als neue Datei in `supabase/migrations/` (fortlaufend nummeriert, aktuell bis 039): RLS-Regeln und `GRANT`. Schreiben nur über Funktionen. Edge Functions liegen in `supabase/functions/<name>/`.
 6. Offline-Fall bedenken: Schreibaktionen vom Tablet über `BK.warteschlange`
-7. Neue App-Dateien in `web/sw.js` (Liste `DATEIEN`) eintragen und `VERSION` erhöhen
+7. Neue App-Dateien in `web/sw.js` (Liste `DATEIEN`) eintragen. `VERSION` nur nach Rückfrage erhöhen (siehe Git)
 8. UI für Mac und iPad prüfen (Touch-Größen, Hoch- und Querformat)
 
 Lokal testen: Vorschau „web“ aus `.claude/launch.json` (http://localhost:8080). Nach Änderungen Service Worker abmelden bzw. `VERSION` erhöhen, sonst lädt der Browser alte Dateien. Tablet im Querformat 1180×820, Mac 1280×800 prüfen.
