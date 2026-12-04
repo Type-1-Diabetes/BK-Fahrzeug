@@ -62,6 +62,7 @@ BK.modul('sollliste', {
       leeren(sideKopf).append(
         el('h2', 'Checkliste'),
         el('div.foot.ckl-zeitraum', 'Zum Nachschauen. Wird nicht gesendet.'),
+        fz.eigene_vorlage ? null : el('p.ckl-standard', 'Standard-Checkliste: Für diesen KTW gibt es noch keine eigene Vorlage mit Seriennummern.'),
         el('div.ckl-stand', el('span', `${n} von ${gesamt} abgehakt`),
           n ? el('button.lnk.sl-stand-knopf', { type: 'button', onclick: async () => {
             if (!await confirmDialog('Alle Haken entfernen?', 'Die Haken gibt es nur auf diesem Tablet.', { confirmLabel: 'Entfernen', rot: true })) return;

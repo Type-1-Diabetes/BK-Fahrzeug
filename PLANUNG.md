@@ -89,7 +89,7 @@ Das ist die Vorlage für die **Checklisten pro Fahrzeug** (Abschnitt 3).
 
 - Für jedes Fahrzeug gibt es eine Soll-Liste: was wo in welcher Menge sein muss (Fahrzeug, Rucksack, Fächer).
 - Der MPGler hakt im Portal ab (Überprüfungen › „Überprüfung“, großes Blatt). Nicht Abgehaktes wird als „nicht geprüft“ gespeichert. Nach dem Abschließen schlägt die App eine Materialanforderung vor (Fehlendes, nicht Vorhandenes, Abgelaufenes), die man bestätigt.
-- Die Listen kann der Admin anlegen und ändern. Mehrere Fahrzeuge können dieselbe Vorlage nutzen.
+- Die Listen kann der Admin anlegen und ändern. Die Standardvorlage „KTW Standard“ (ohne Hersteller und Seriennummern) gilt für jeden KTW ohne eigene. Eine eigene Vorlage entsteht als Kopie, bekommt die Seriennummern und gehört zu höchstens einem KTW (seit Migration 040). Tablet und Überprüfung zeigen die Vorlage des KTW, sonst den Standard mit Hinweis.
 - Vorlage: „Überprüfung Vollzähligkeit KTW“ (siehe Abschnitt 2a).
 - **Prüfzeit:** Die App speichert, wann die Checkliste begonnen und wann sie abgeschlossen wurde. Steht im Verlauf und im Export.
 - **Fristen und Erinnerung:** Admins legen fest, wie oft die Checkliste fällig ist und wann erinnert wird.

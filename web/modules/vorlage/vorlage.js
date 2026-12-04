@@ -1,4 +1,5 @@
 // Modul Vorlage bearbeiten (Admin): Bereiche und Positionen der Checkliste anlegen, ändern, verschieben, löschen.
+// Standardvorlage (ohne Seriennummern) gilt für jeden KTW ohne eigene. Eigene Vorlagen sind Kopien, je höchstens ein KTW.
 // Positionen, die schon in einer Checkliste stehen, blendet die Datenbank beim Löschen nur aus.
 (function () {
   const FARBEN = [['', 'Ohne Farbe'], ['blau', 'Blau (Sauerstoff)'], ['orange', 'Orange (Hygiene)'], ['rot', 'Rot (Wundversorgung)'], ['gruen', 'Grün (Diagnostik)'], ['gelb', 'Gelb (Immobilisation)']];
@@ -11,14 +12,18 @@
       const kopf = root.querySelector('[data-kopf]');
       const tbody = root.querySelector('[data-positionen]');
       const insp = root.querySelector('[data-insp]');
-      let vorlage = null, bereiche = [], bereichId = null, positionId = null, ungesichert = false;
+      const leiste = root.querySelector('[data-leiste]');
+      let vorlage = null, vorlagen = [], fahrzeuge = [], bereiche = [], bereichId = null, positionId = null, ungesichert = false;
       const weiter = async () => !ungesichert || await confirmDialog('Änderungen verwerfen?', 'Die Position ist noch nicht gespeichert.', { confirmLabel: 'Verwerfen', rot: true });
       BK.vorVerlassen = weiter;
       const bereich = () => bereiche.find(b => b.id === bereichId);
 
       async function laden() {
         try {
-          if (!vorlage) vorlage = (await api.vorlagen())[0];
+          [vorlagen, fahrzeuge] = await Promise.all([api.vorlagen(), api.fahrzeuge()]);
+          vorlagen = vorlagen.filter(v => v.aktiv !== false);
+          vorlage = vorlagen.find(v => v.id === (vorlage && vorlage.id)) || vorlagen.find(v => v.standard) || vorlagen[0];
+          leisteZeichnen();
           if (!vorlage) return leeren(liste).append(el('div.mleer', 'Keine Vorlage vorhanden.'));
           bereiche = await api.vorlage(vorlage.id);
         } catch (e) { leeren(liste).append(el('div.mleer', 'Lässt sich nicht laden: ' + e.message)); return; }
@@ -26,6 +31,75 @@
         root.querySelector('[data-sub]').textContent = `${vorlage.name} · ${bereiche.length} Bereiche · ${n} Positionen`;
         if (!bereiche.some(b => b.id === bereichId)) bereichId = bereiche[0] ? bereiche[0].id : null;
         zeichnen();
+      }
+
+      // Leiste oben: welche Vorlage, für welchen KTW, Vorlage anlegen/umbenennen/löschen
+      const ktwVon = v => fahrzeuge.find(f => f.eigene_vorlage === v.id);
+      function leisteZeichnen() {
+        leeren(leiste);
+        if (!vorlage) return;
+        const wahl = el('select.tf.vo-wahl', { 'aria-label': 'Vorlage', onchange: () => vorlageWechseln(wahl.value) },
+          ...vorlagen.map(v => el('option', { value: v.id, selected: v === vorlage },
+            v.name + (v.standard ? ' (Standard)' : ktwVon(v) ? ` · ${ktwVon(v).name}` : ' · ohne KTW'))));
+        const neu = el('button.pbtn', { type: 'button', onclick: vorlageNeu }, 'Neue Vorlage');
+        if (vorlage.standard) {
+          const n = fahrzeuge.filter(f => !f.eigene_vorlage).length;
+          leiste.append(wahl, el('span.vo-gilt', `Gilt für jeden KTW ohne eigene Vorlage (${n === 1 ? '1 KTW' : n + ' KTW'})`), el('span.sp'), neu);
+          return;
+        }
+        const ktw = ktwVon(vorlage);
+        const zu = el('select.tf.vo-ktw', { 'aria-label': 'KTW', onchange: () => zuteilen(zu) },
+          el('option', { value: '', selected: !ktw }, 'Keinem KTW'),
+          ...fahrzeuge.map(f => el('option', { value: f.id, selected: f === ktw },
+            f.name + (f.eigene_vorlage && f !== ktw ? ' (hat eigene)' : ''))));
+        leiste.append(wahl, el('label.vo-gilt', 'Für', zu), el('span.sp'),
+          el('button.pbtn', { type: 'button', onclick: vorlageUmbenennen }, 'Umbenennen'),
+          el('button.pbtn.rot', { type: 'button', onclick: e => vorlageLoeschen(e.currentTarget) }, 'Vorlage löschen'), neu);
+      }
+      async function vorlageWechseln(id) {
+        if (!await weiter()) return leisteZeichnen();
+        vorlage = vorlagen.find(v => v.id === id); bereichId = null; positionId = null; ungesichert = false;
+        await laden();
+        if (tabelleBox) tabelleBox.scrollTop = 0;
+      }
+      async function vorlageNeu() {
+        if (!await weiter()) return;
+        const name = await promptDialog('Neue Vorlage', `Startet als Kopie von „${vorlage.name}“. Danach Seriennummern eintragen und einem KTW zuteilen.`, { placeholder: 'z. B. KTW 4/5', confirmLabel: 'Anlegen' });
+        if (name == null || !name.trim()) return;
+        try {
+          const id = await api.vorlageAnlegen(name.trim().slice(0, 80), vorlage.id);
+          vorlage = { id }; bereichId = null; positionId = null;
+          await laden();
+          showToast(`Vorlage „${name.trim()}“ angelegt`);
+        } catch (e) { alertDialog('Nicht angelegt', e.message); }
+      }
+      async function zuteilen(zu) {
+        const fahrzeugId = zu.value, f = fahrzeuge.find(x => x.id === fahrzeugId), alt = f && vorlagen.find(v => v.id === f.eigene_vorlage);
+        if (alt && alt !== vorlage && !await confirmDialog(`${f.name} hat schon „${alt.name}“`, `${f.name} nutzt dann diese Vorlage. „${alt.name}“ bleibt ohne KTW erhalten.`, { confirmLabel: 'Zuteilen' })) return leisteZeichnen();
+        const vorher = ktwVon(vorlage);
+        zu.disabled = true;
+        try {
+          await api.vorlageZuteilen(vorlage.id, fahrzeugId);
+          showToast(f ? `${f.name} nutzt jetzt „${vorlage.name}“` : `${vorher ? vorher.name : 'Der KTW'} nutzt jetzt die Standardvorlage`);
+        } catch (e) { alertDialog('Nicht zugeteilt', e.message); }
+        await laden();
+      }
+      async function vorlageUmbenennen() {
+        const name = await promptDialog('Vorlage umbenennen', '', { value: vorlage.name, confirmLabel: 'Speichern' });
+        if (name == null || !name.trim() || name.trim() === vorlage.name) return;
+        try { await api.vorlageUmbenennen(vorlage.id, name.trim().slice(0, 80)); showToast('Umbenannt'); await laden(); }
+        catch (e) { alertDialog('Nicht gespeichert', e.message); }
+      }
+      async function vorlageLoeschen(knopf) {
+        const ktw = ktwVon(vorlage);
+        if (!await confirmDialog(`„${vorlage.name}“ löschen?`, `${ktw ? ktw.name + ' nutzt danach die Standardvorlage. ' : ''}Alte Überprüfungen bleiben lesbar.`, { confirmLabel: 'Löschen', rot: true })) return;
+        knopf.disabled = true;
+        try {
+          await api.vorlageLoeschen(vorlage.id);
+          showToast(`Vorlage „${vorlage.name}“ gelöscht`);
+          vorlage = null; bereichId = null; positionId = null; ungesichert = false;
+          await laden();
+        } catch (e) { knopf.disabled = false; alertDialog('Hat nicht geklappt', e.message); }
       }
 
       // Neu zeichnen, ohne dass Seitenliste und Tabelle nach oben springen.

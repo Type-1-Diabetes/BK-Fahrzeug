@@ -15,11 +15,16 @@ const pruefung = {
     let bereiche, liste, fristen, vorlagen;
     try {
       [bereiche, liste, fristen, vorlagen] = await Promise.all([api.vorlage(fz.vorlage_id), api.checklisten({ fahrzeugId: fz.id, offen: true }), api.fristen().catch(() => []), api.vorlagen().catch(() => [])]);
+      // Offene Überprüfung behält ihre Vorlage, auch wenn dem KTW inzwischen eine andere zugeteilt wurde
+      const o = liste.find(c => !c.abgeschlossen_am);
+      if (o && o.vorlage_id && o.vorlage_id !== fz.vorlage_id) bereiche = await api.vorlage(o.vorlage_id);
     } catch (e) {
       return meldung('Checkliste lässt sich nicht laden', e.offline ? 'Kein Netz und noch nichts auf diesem Gerät gespeichert.' : e.message);
     }
     bereiche = bereiche.filter(b => b.positionen.length);
-    const listeFeuerwehr = (vorlagen.find(v => v.id === fz.vorlage_id) || {}).liste_feuerwehr;
+    const genutzt = vorlagen.find(v => v.id === ((liste.find(c => !c.abgeschlossen_am) || {}).vorlage_id || fz.vorlage_id)) || {};
+    const listeFeuerwehr = genutzt.liste_feuerwehr;
+    const standardHinweis = () => genutzt.standard ? el('p.ckl-standard', 'Standard-Checkliste: Für diesen KTW gibt es noch keine eigene Vorlage mit Seriennummern.') : null;
     const frist = BK.fristen.fuer(fristen, fz);
     const zeitraum = frist.key;
     const offen = liste.find(c => !c.abgeschlossen_am);
@@ -34,7 +39,8 @@ const pruefung = {
       return meldung('Fahrzeug Überprüfung',
         [el('p', '§ 20 Abs. 2 HmbRDG Überprüfung von Krankentransportwagen'),
           el('p', `${zeitraumText(zeitraum)}, fällig bis ${frist.bis}`),
-          wartet ? el('p', `Die Liste ${zeitraumText(wartet.zeitraum)} wartet noch auf die Gegenzeichnung (unter Überprüfungen).`) : null],
+          wartet ? el('p', `Die Liste ${zeitraumText(wartet.zeitraum)} wartet noch auf die Gegenzeichnung (unter Überprüfungen).`) : null,
+          standardHinweis()],
         knopf);
     }
 
@@ -90,6 +96,7 @@ const pruefung = {
       leeren(sideKopf).append(
         el('h2', fz.name),
         el('div.foot.ckl-zeitraum', zeitraumText(offen.zeitraum)),
+        standardHinweis(),
         el('div.ckl-stand', el('span', `${n} von ${gesamt} geprüft`), el('span', 'seit ' + new Date(offen.begonnen_am).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }))),
         el('div.progress', balken(n / gesamt)),
         el('button.lnk.ckl-abbrechen', { type: 'button', onclick: e => mitStatus(e.currentTarget, abbrechen) }, 'Überprüfung abbrechen'));

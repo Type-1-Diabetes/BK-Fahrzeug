@@ -146,7 +146,7 @@
 
     // Fahrzeuge ---------------------------------------------------------
     async fahrzeug(id) {
-      const d = await lesen('fahrzeuge', `id=eq.${id}&select=id,name,kennzeichen,kennnummer,ampel,ampel_grund,ampel_am,module,vorlage_id,wache_id,tuev_bis,wache:wachen(id,name)`);
+      const d = await lesen('fahrzeuge', `id=eq.${id}&select=id,name,kennzeichen,kennnummer,ampel,ampel_grund,ampel_am,module,vorlage_id:vorlage_wirksam,eigene_vorlage:vorlage_id,wache_id,tuev_bis,wache:wachen(id,name)`);
       return d[0] || null;
     },
     // Nur Fahrzeugstatus, immer frisch vom Server (für die Live-Anzeige)
@@ -156,7 +156,7 @@
     frischLesen: () => { erzwingen = Date.now(); },
     // Neuester Verlaufseintrag (RLS: nur was diese Rolle sehen darf). Ändert er sich, gibt es Neues.
     letzteAenderung: () => mitLogin('/rest/v1/verlauf?select=id&order=id.desc&limit=1').then(d => (d[0] || {}).id || 0),
-    fahrzeuge: () => lesen('fahrzeuge', 'aktiv=eq.true&select=id,name,kennzeichen,kennnummer,ampel,ampel_grund,ampel_am,module,vorlage_id,wache_id,tuev_bis,wache:wachen(id,name)&order=name'),
+    fahrzeuge: () => lesen('fahrzeuge', 'aktiv=eq.true&select=id,name,kennzeichen,kennnummer,ampel,ampel_grund,ampel_am,module,vorlage_id:vorlage_wirksam,eigene_vorlage:vorlage_id,wache_id,tuev_bis,wache:wachen(id,name)&order=name'),
     // TÜV: Monat und Jahr, bis = 'JJJJ-MM-01' oder null
     tuevSetzen: (fahrzeugId, bis) => rpc('fahrzeug_tuev_setzen', { p_fahrzeug: fahrzeugId, p_bis: bis || null }),
     geraete: fahrzeugId => lesen('geraete', `fahrzeug_id=eq.${fahrzeugId}&select=id,typ_id,name,seriennummer,hersteller,pruefart,pruefung_bis&order=name`),
@@ -198,7 +198,12 @@
     // alle = auch ausgeblendete Positionen (für alte Checklisten)
     vorlage: (vorlageId, { alle } = {}) => lesen('vorlage_bereiche', `vorlage_id=eq.${vorlageId}&select=id,name,farbe,gruppe,reihenfolge,aktiv,positionen:vorlage_positionen(id,nr,artikel,hinweis,soll,pruefart,optional,wo,aktiv)&order=reihenfolge&positionen.order=nr`
       + (alle ? '' : '&aktiv=eq.true&positionen.aktiv=eq.true')),
-    vorlagen: () => lesen('checklisten_vorlagen', 'select=id,name,liste_feuerwehr&order=name'),
+    // vorlage_id = Vorlage, die gilt (eigene oder Standard), eigene_vorlage = leer, wenn der KTW den Standard nutzt (Migration 040)
+    vorlagen: () => lesen('checklisten_vorlagen', 'select=id,name,liste_feuerwehr,standard,aktiv&order=standard.desc,name'),
+    vorlageAnlegen: (name, quelle) => rpc('vorlage_anlegen', { p_name: name, p_quelle: quelle || null }),
+    vorlageUmbenennen: (id, name) => rpc('vorlage_umbenennen', { p_id: id, p_name: name }),
+    vorlageZuteilen: (id, fahrzeugId) => rpc('vorlage_zuteilen', { p_id: id, p_fahrzeug: fahrzeugId || null }),
+    vorlageLoeschen: id => rpc('vorlage_loeschen', { p_id: id }),
     fristen: () => lesen('fristen', 'select=id,wache_id,fahrzeug_id,intervall,vorlauf_tage'),
     wachen: () => lesen('wachen', 'select=id,name&order=name'),
     fristSetzen: (wache, intervall, vorlauf) => rpc('frist_setzen', { p_wache: wache, p_intervall: intervall, p_vorlauf: vorlauf }),

@@ -3,6 +3,9 @@
 .ckl { flex: 1; display: flex; min-height: 0; min-width: 0; }
 .ckl-side { width: 300px; flex: none; border-right: .5px solid var(--sep); overflow: auto; padding: 4px 14px 14px; }
 .ckl-side h2 { font-size: 20px; padding: 4px 0 2px; }
+/* KTW ohne eigene Vorlage: Hinweis auf die Standard-Checkliste */
+.ckl-standard { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; font-size: 13px; line-height: 1.4; color: var(--warn-ink); background: color-mix(in srgb, var(--warn) 14%, transparent); }
+.ckl-start p.ckl-standard { color: var(--warn-ink); margin: 0; }
 .ckl-stand { display: flex; justify-content: space-between; font-size: 14px; color: var(--label2); margin-top: 10px; }
 .progress { height: 5px; border-radius: 3px; background: var(--fill); overflow: hidden; margin: 6px 0 12px; }
 .progress i { display: block; height: 100%; background: var(--navy2); transform-origin: left center; }

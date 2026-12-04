@@ -1,4 +1,10 @@
 /* Modul Vorlage bearbeiten (Admin) */
+/* Leiste: Vorlage wählen, KTW zuteilen */
+.vo-leiste { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 14px; border-bottom: .5px solid var(--sep); background: var(--bg2); }
+.vo-leiste .sp { flex: 1; }
+.vo-wahl { width: auto; min-width: 0; max-width: 320px; font-weight: 600; }
+.vo-gilt { display: inline-flex; align-items: center; gap: 8px; color: var(--label2); font-size: 13px; }
+.vo-ktw { width: auto; min-width: 140px; }
 .vo-kopf { display: flex; align-items: center; gap: 8px; padding: 12px 10px 10px; border-bottom: .5px solid var(--sep); }
 .vo-kopf h2 { font-size: 17px; margin-right: auto; display: flex; align-items: center; }
 .vo-kopf .stripe { height: 18px; }
@@ -61,6 +67,9 @@ tr.zieht { outline: 1.5px solid var(--navy2); outline-offset: -1.5px; }
   .huelle-mac tbody[data-positionen] > tr.sel td { color: #fff; }
   .huelle-mac tbody[data-positionen] > tr[data-id] > td.ohne-wert { display: none; }
   .huelle-mac tbody[data-positionen] > tr[data-id] > td:nth-child(6)::before { content: "Soll "; }
+  .vo-leiste .vo-wahl { flex: 1 1 100%; max-width: none; }
+  .vo-leiste .sp { display: none; }
+  .vo-leiste .pbtn { flex: 1 1 0; }
   /* Kopf: Name über die ganze Breite, darunter Pfeile und Knöpfe */
   .vo-kopf { flex-wrap: wrap; }
   .vo-kopf h2 { flex: 1 1 100%; }
