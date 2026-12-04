@@ -1,6 +1,11 @@
 // Kleiner DOM-Baukasten. Text immer über textContent, nie über innerHTML.
 (function () {
   window.BK = window.BK || {};
+  // Nicht in fremden Seiten anzeigen (Klick-Fallen). GitHub Pages kann keinen frame-ancestors-Header setzen.
+  if (window.top !== window.self) {
+    document.documentElement.style.display = 'none';
+    try { window.top.location = window.location.href; } catch { /* fremde Seite verbietet es */ }
+  }
   // Hell ist Standard. Dunkel nur auf Wunsch (Einstellungen, Login, Tablet), gilt pro Gerät.
   try { if (localStorage.getItem('bk_theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch { /* privat */ }
   // Hell/Dunkel umschalten, ohne dass jede Farbe einzeln überblendet

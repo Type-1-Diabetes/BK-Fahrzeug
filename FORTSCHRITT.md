@@ -554,8 +554,8 @@ Erledigt aus der alten Liste: Migrationen 007 und 010 sind eingespielt, „Neues
 ## Login mit Benutzername, Demo-Daten auf null (2026-12-03, bk-v90, Migration 038)
 - Login-Feld „Benutzername“. Ohne @ macht `api.anmelden()` daraus `name@bk-fahrzeug.invalid` (klein geschrieben), mit @ bleibt es eine E-Mail. Konto anlegen: Dashboard › Authentication › Users › Add user mit `name@bk-fahrzeug.invalid`, „Auto confirm user“ an, danach MPGler-Profil per SQL. Passwort vergessen: im SQL Editor neu setzen (keine Mail).
 - Migration 038 (ausgeführt, geprüft): alle KTW, Tablets, Meldungen, Unfälle, Checklisten, Geräte, Nachrichten, Verlauf und Fehlversuch-Zähler gelöscht. Behalten: Wachen Osdorf und Bergedorf, Checkliste „KTW Standard“ (25 Bereiche, 186 Positionen), 7 Gerätearten, Standard-Frist, Entkoppel-PIN, Aufräum-Job. Konten hat der Nutzer im Dashboard gelöscht.
-- Getestet in Chromium: „Daniel“ wird zu `daniel@bk-fahrzeug.invalid`, E-Mail bleibt unverändert, Fehlermeldung „Benutzername oder Passwort stimmt nicht.“
-- Konto `daniel@bk-fahrzeug.invalid` angelegt (Nutzer), MPGler-Profil „Daniel“ mit beiden Wachen eingetragen (geprüft).
+- Getestet in Chromium: ein Benutzername wird zu `name@bk-fahrzeug.invalid`, E-Mail bleibt unverändert, Fehlermeldung „Benutzername oder Passwort stimmt nicht.“
+- MPGler-Konto angelegt (Nutzer), Profil mit beiden Wachen eingetragen (geprüft).
 - Migration 039: `select intern.mpgler('name');` im SQL Editor trägt ein Dashboard-Konto als MPGler ein (nicht über die App aufrufbar). Ausgeführt (laut Nutzer), geprüft: nicht für anon/authenticated ausführbar. Anleitung in `README.md`.
 
 ## Abläufe: Rückfragen, Doppelklick, Enter, Werkzeugleiste (2026-12-03, bk-v91)
@@ -613,4 +613,16 @@ Erledigt aus der alten Liste: Migrationen 007 und 010 sind eingespielt, „Neues
 - Standardvorlage ohne Hersteller, Typ, SN und Terminal-ID (nur Nr. und Prüffrist). Abgleich mit den Papierlisten 4/5, 3/4, 4/0 (Stand 01.10.2026): „Schutzbrillen, Mehrweg“ (Soll 5) ergänzt, Einmalkanülen „Gr. 1, gelb“, „Gr. 2, grün“, „Gr. 25, orange“ (statt „Gr. 20, grau“).
 - Abweichungen zu den PDFs, bewusst nicht geändert: „Tragesessel-Verlängerung 1.2.2“ (doppelt), Guedel-Tubus 000/00, „Halter Desinfektionsflasche“, „Universal-Rettungswerkzeug/Brechstange“ stehen nur im Standard; „Fahrzeug-Handy“ und „Ladekabel Handy“ sind im Standard aus; Fahrtrage (Obergestell + Fahrgestell bzw. elektrisch) ist je KTW verschieden. Echte Seriennummern und Kennzeichen aus den PDFs nicht übernommen (nur Testdaten).
 - Getestet in Edge mit nachgebildeten Antworten: Mac 1280×800 (Standard, eigene Vorlage, Zuteilen, Neue Vorlage, Löschen-Rückfrage, ausgeblendete Vorlage nicht in der Liste), iPad 820×1180, Handy 412×900 dunkel, Tablet 1180×820 (Hinweis), Überprüfung mit und ohne eigene Vorlage. 040 ausgeführt (Nutzer) und geprüft: Standard markiert, 7 Funktionen da, keine SN im Standard, anon darf nicht anlegen. Nicht getestet: echtes iPad.
+- Committet und gepusht (e30e8be), Website über Release-Lauf 47410845482 aktualisiert.
 - Bekannt, nicht geändert: Das Fenster für die Bereichsfarbe nutzt `.code-box` aus `tablets.css` und ist ungestaltet, solange „Tablets“ noch nicht geöffnet wurde.
+
+## Sicherheitsprüfung und Fixes (2026-12-04, bk-v97, Migration 041)
+- Prüfung (nur lesen): Ohne Login oder gekoppeltes Tablet keine Daten. `anon` hat keine Tabellenrechte, jede Tabelle hat RLS, alle 48 Funktionen prüfen Rechte, Fotos privat und an Meldung gebunden, kein Realtime, Edge Functions nur mit Secret, keine Secrets im Git-Verlauf, CSP streng.
+- Migration 041: Kopplung zählt Fehlversuche zusätzlich pro IP (10 pro Stunde, erster Eintrag aus `x-forwarded-for` laut Supabase-Doku). Vorher reichten neue anonyme Konten für neue Versuche. Täglicher Job `anonyme-konten` (03:41) löscht anonyme Konten ohne Tablet, älter als 1 Tag. `intern.neuer_code` nicht mehr für anon/authenticated.
+- Push ohne Freitext und Namen (Sperrbildschirm): Mangel nur Gerätename, Unfall, Ampel und Nachrichten ohne Text. `push-senden` muss neu hochgeladen werden (Actions › Edge Functions).
+- Frame-Schutz: `dom.js` blendet die App aus, wenn sie in einem fremden Rahmen läuft (GitHub Pages kann `frame-ancestors` nicht setzen).
+- Benutzername aus `FORTSCHRITT.md` entfernt (steht noch im Git-Verlauf).
+- Im Dashboard (nur der Nutzer): E-Mail-Registrierung aus, Schutz vor geleakten Passwörtern an, Mindestlänge Passwort, Grenze anonyme Anmeldungen pro IP. Kein zweiter Faktor (Wunsch des Nutzers).
+- `web/vorlagen/*.pdf` bleiben öffentlich, der PDF-Export braucht sie.
+- Getestet in Edge mit nachgebildeten Antworten: alle 11 Mac-Module laden, Tablet startet, App in fremdem iframe bleibt unsichtbar. 041 ausgeführt (Nutzer), Dashboard-Einstellungen gesetzt (laut Nutzer).
+- Geprüft auf Supabase per SQL (Transaktion, zurückgerollt): `anon` liest keine Tabelle; anonymes Konto ohne Kopplung sieht 0 Zeilen überall (auch Fotos) und darf nichts ändern; 10 Fehlversuche einer IP mit 10 Konten sperren den 11. Versuch auch mit richtigem Code; andere IP koppelt, Tablet sieht nur seinen KTW, seine Vorlage und Wache; gesperrtes Tablet sieht sofort nichts; MPGler mit Sitzung sieht alles, mit fremder Sitzungs-ID nichts. `anonyme_aufraeumen` löscht nur alte anonyme Konten ohne Tablet. Keine Testdaten zurückgeblieben.

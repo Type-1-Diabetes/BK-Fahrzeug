@@ -23,31 +23,31 @@ const gleich = (a: string | null, b: string) => {
 type Nachricht = { schluessel: string; title: string; body: string; tag: string };
 
 // Aus einem Verlaufseintrag die Nachricht bauen. null = dafür gibt es keine Benachrichtigung.
+// Ohne Freitext und Namen: Push erscheint auf dem Sperrbildschirm. Details nur in der App.
 async function nachricht(v: any, fz: any): Promise<Nachricht | null> {
   if (v.aktion === 'gemeldet' && v.meldung_id) {
     const { data: m } = await db.from('meldungen')
-      .select('art, gegenstand, geraet_frei, beschreibung, gemeldet_von, geraet:geraete(name), positionen:material_positionen(id)')
+      .select('art, geraet:geraete(name), positionen:material_positionen(id)')
       .eq('id', v.meldung_id).single();
     if (!m) return null;
     if (m.art === 'material') {
       const n = m.positionen.length;
-      return { schluessel: 'neues_material', title: `Material angefordert · ${fz.name}`, body: `${n} Artikel · ${m.gemeldet_von}`, tag: 'material-' + v.meldung_id };
+      return { schluessel: 'neues_material', title: `Material angefordert · ${fz.name}`, body: n === 1 ? '1 Artikel' : `${n} Artikel`, tag: 'material-' + v.meldung_id };
     }
     if (m.art === 'unfall') {
-      return { schluessel: 'neuer_unfall', title: `Unfall · ${fz.name}`, body: `${m.gegenstand || 'Ort unbekannt'} (${m.gemeldet_von})`, tag: 'unfall-' + v.meldung_id };
+      return { schluessel: 'neuer_unfall', title: `Unfall · ${fz.name}`, body: 'Neuer Unfallbericht. Details in der App.', tag: 'unfall-' + v.meldung_id };
     }
-    const was = (m.geraet && m.geraet.name) || m.gegenstand || m.geraet_frei || 'Mangel';
-    return { schluessel: 'neuer_mangel', title: `Neuer Mangel · ${fz.name}`, body: `${was}: ${(m.beschreibung || '').slice(0, 120)} (${m.gemeldet_von})`, tag: 'mangel-' + v.meldung_id };
+    return { schluessel: 'neuer_mangel', title: `Neuer Mangel · ${fz.name}`, body: m.geraet && m.geraet.name ? m.geraet.name : 'Details in der App.', tag: 'mangel-' + v.meldung_id };
   }
   if (v.aktion === 'ampel' && v.details?.ampel === 'nicht_einsatzbereit') {
-    return { schluessel: 'ampel_rot', title: `${fz.name} nicht einsatzbereit`, body: [v.details.grund, v.wer_name].filter(Boolean).join(' · '), tag: 'ampel-' + fz.id };
+    return { schluessel: 'ampel_rot', title: `${fz.name} nicht einsatzbereit`, body: 'Grund in der App.', tag: 'ampel-' + fz.id };
   }
   if (v.aktion === 'checkliste_abgeschlossen' && v.checkliste_id) {
-    const { data: c } = await db.from('checklisten').select('mitarbeiter1, mitarbeiter2, eintraege:checklisten_eintraege(id)').eq('id', v.checkliste_id).single();
+    const { data: c } = await db.from('checklisten').select('eintraege:checklisten_eintraege(id)').eq('id', v.checkliste_id).single();
     if (!c) return null;
     const n = c.eintraege.length;
     return { schluessel: 'checkliste_fertig', title: `Checkliste zum Gegenzeichnen · ${fz.name}`,
-      body: `${n ? n + ' Abweichungen' : 'Keine Abweichung'} · ${c.mitarbeiter1}, ${c.mitarbeiter2}`, tag: 'checkliste-' + v.checkliste_id };
+      body: n ? `${n} Abweichungen` : 'Keine Abweichung', tag: 'checkliste-' + v.checkliste_id };
   }
   return null;
 }
@@ -92,7 +92,7 @@ async function nachrichtSenden(id: string) {
   const ids = (tablets || []).map((t: any) => t.auth_uid);
   if (!ids.length) return new Response('keine Empfänger', { status: 200 });
   const { data: abos } = await db.from('push_abos').select('id, endpoint, p256dh, auth').in('user_id', ids);
-  const payload = JSON.stringify({ title: n.wichtig ? 'Wichtige Nachricht vom MPGler' : 'Nachricht vom MPGler', body: n.text.slice(0, 180), tag: 'nachricht-' + n.id, url: './' });
+  const payload = JSON.stringify({ title: n.wichtig ? 'Wichtige Nachricht vom MPGler' : 'Nachricht vom MPGler', body: 'Tippen zum Lesen.', tag: 'nachricht-' + n.id, url: './' });
   const gesendet = await schicken(abos || [], payload, 60 * 60 * 24 * 7);
   return new Response(JSON.stringify({ gesendet }), { headers: { 'Content-Type': 'application/json' } });
 }
