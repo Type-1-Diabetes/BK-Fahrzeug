@@ -59,7 +59,7 @@ tr.zieht { outline: 1.5px solid var(--navy2); outline-offset: -1.5px; }
   .huelle-mac tbody[data-positionen] > tr[data-id] > td:nth-child(4) { flex: 1 1 100%; max-width: none; padding-left: 40px; }
   .huelle-mac tbody[data-positionen] > tr[data-id] > td:nth-child(5) { padding-left: 40px; }
   .huelle-mac tbody[data-positionen] > tr.sel td { color: #fff; }
-  .huelle-mac tbody[data-positionen] > tr[data-id] > td.leer { display: none; }
+  .huelle-mac tbody[data-positionen] > tr[data-id] > td.ohne-wert { display: none; }
   .huelle-mac tbody[data-positionen] > tr[data-id] > td:nth-child(6)::before { content: "Soll "; }
   /* Kopf: Name über die ganze Breite, darunter Pfeile und Knöpfe */
   .vo-kopf { flex-wrap: wrap; }

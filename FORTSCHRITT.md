@@ -588,3 +588,8 @@ Erledigt aus der alten Liste: Migrationen 007 und 010 sind eingespielt, „Neues
 - Getestet in Chromium mit nachgebildeten Antworten: 412×900 dunkel, 820×1180, 1280×800 (Mac unverändert). Nicht auf echtem Android/iPad. Installierte App holt die neue Leistenfarbe erst nach WebAPK-Update (Chrome, kann Tage dauern) oder Neuinstallation.
 - Grobe Prüfung der übrigen MPGler-Ansichten am Handy (412×900, Testdaten). Gleicher Fehler wie bei Geräten (2. Spalte als Titel) in Tablets und Fahrzeug-Akte (Reiter Geräte und Checklisten): neue Klasse `tab-titel1` (erste Spalte ist Titel), ersetzt `tab-geraete`. Tablets: „Sperren“ nicht mehr eingerückt. Nachrichten: „Gelesen: nein“ statt nur „nein“. Mängel, Akte-Kopf, Nachrichten sonst in Ordnung. Nicht einzeln angesehen: Materialanforderungen, Unfallberichte, Überprüfungen, Fristen, Einstellungen (haben schon eigene Handy-Regeln).
 - Handy: Knopfgruppen bündig und gleich breit (Tablets 2×2-Raster, Inspektor-Knöpfe, Knöpfe der Werkzeugleiste).
+
+## PC-Prüfung der Handy-Fixes (2026-12-04, bk-v93)
+- Fehler aus bk-v92 behoben: Klasse `leer` an Tabellenzellen (Geräte „Keine“/„–“, Vorlage Hinweis „–“) bekam am PC die globale `.leer`-Regel (zentriert, 60 px Abstand) und stand verschoben. Heißt jetzt `ohne-wert`.
+- Inspektor-Knopfleiste (Mängel, Unfallberichte, Geräte, Vorlage …): Knöpfe füllen jede Zeile, umgebrochene Zeilen sind bündig (vorher rechtsbündig mit Lücken).
+- Am PC geprüft (1280×800, Testdaten): Geräte, Tablets, Vorlage, Fahrzeug-Akte, Nachrichten, Mängel. Sonst keine der Handy-Fehler am PC. Bekannt, unverändert: Vorlage-Tabelle wird bei offenem Inspektor rechts abgeschnitten (scrollt waagerecht).

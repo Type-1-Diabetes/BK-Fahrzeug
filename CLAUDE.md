@@ -93,6 +93,15 @@ Nach https://github.com/multica-ai/andrej-karpathy-skills (CLAUDE.md). Bei klein
 
 - **Vor dem Abschluss:** Neue Ausgabe escapet? Neue Funktion → Rechte + Besitz geprüft? Neues HTML ohne Inline-JS? Fehlerfall getestet (fehlendes Secret, entzogene Rechte, parallele Anfragen)?
 
+## Handy und iPad hochkant (MPGler-Bereich)
+- Ablauf wie am PC, nur nacheinander statt nebeneinander: Liste zuerst, Tippen öffnet das Detail mit „‹ Liste“ zurück (`hochformat()` in `app.js`, greift bei `.vlist` + `.vfile` oder `.tablewrap`). Inspektor kommt als Blatt von rechts.
+- Tabellen werden am Handy Karten (`komponenten.css`, Block „Handy“). Standard: 2. Spalte ist der Titel. Ist es die 1. Spalte, Tabelle mit Klasse `tab-titel1`. Zahlen und Ja/Nein ohne Kopf bekommen ein Wort davor (`::before`, z. B. „Soll “, „Gelesen: “).
+- Leere Werte („Keine“, „–“) am Handy ausblenden: Zelle mit Klasse `ohne-wert`. Nie `leer` nehmen (globale Klasse für leere Listen, verschiebt am PC).
+- Knöpfe bündig: Knopfgruppen füllen die Zeile (`flex: 1 1 0` bzw. Raster `1fr 1fr`), keine halb leeren, versetzten Zeilen. Gilt auch am PC für die Knopfleiste im Inspektor.
+- Lange Titel brechen um, die Pfeile/Knöpfe daneben behalten ihren Platz (`min-width` am Titel).
+- Prüfen mit nachgebildeten Antworten (Playwright, Route auf `supabase.co`, Sitzung + `bk_modul` in `localStorage`): Handy 412×900 hell und dunkel, iPad 820×1180 und 1180×820, Mac 1280×800. Jede Handy-Änderung danach auch am Mac ansehen.
+- Android: Farbe der Navigationsleiste unten kommt nur aus `theme_color` im Manifest (beim Installieren), folgt nicht Hell/Dunkel. Statusleiste oben setzt `BK.themeSetzen` (`dom.js`).
+
 ## Rollen
 - **MPGler** (Demo: einzige Rolle, seit Migration 024): sieht und bearbeitet alles – Meldungen, Checklisten, Wachen, Fahrzeuge, Vorlagen, Tablets, Fristen.
 - **Fahrzeug-Tablet**: kein Login, per Kopplungscode an ein Fahrzeug gebunden, sieht nur dieses Fahrzeug. Macht keine Fahrzeug Überprüfung mehr (seit Migration 028 nur MPGler).
