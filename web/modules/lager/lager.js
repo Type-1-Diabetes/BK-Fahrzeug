@@ -53,8 +53,8 @@ BK.modul('lager', {
       if (!wahl) { try { wahl = localStorage.getItem('bk_lager_wache'); } catch { /* privat */ } }
       if (wahl !== 'alle' && !wachen.some(w => w.id === wahl)) wahl = wachen[0] ? wachen[0].id : 'alle';
       if (wachen.length < 2 && wahl === 'alle') wahl = wachen[0] ? wachen[0].id : 'alle';
-      leeren(wacheLeiste).append(...wachen.map(w => el('button', { type: 'button', dataset: { v: w.id }, class: w.id === wahl ? 'on' : null }, w.name)),
-        wachen.length > 1 ? el('button', { type: 'button', dataset: { v: 'alle' }, class: wahl === 'alle' ? 'on' : null }, 'Alle') : null);
+      leeren(wacheLeiste).append(wachen.length > 1 ? el('button', { type: 'button', dataset: { v: 'alle' }, class: wahl === 'alle' ? 'on' : null }, 'Alle') : null,
+        ...wachen.map(w => el('button', { type: 'button', dataset: { v: w.id }, class: w.id === wahl ? 'on' : null }, w.name)));
       wacheLeiste.hidden = wachen.length < 2;
       if (gewaehlt && gewaehlt !== 'neu' && !artikel.some(x => x.id === gewaehlt)) gewaehlt = null;
       if (!gewaehlt) gewaehlt = mac.ersteWahl(gefiltert());

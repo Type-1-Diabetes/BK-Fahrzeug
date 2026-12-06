@@ -642,3 +642,6 @@ Erledigt aus der alten Liste: Migrationen 007 und 010 sind eingespielt, „Neues
 - Getestet in Edge mit nachgebildeten Antworten: Mac 1280×800 hell/dunkel, iPad 1180×820 und 820×1180, Handy 412×900 hell/dunkel, Extremdaten (38 Artikel, lange Namen, URL ohne Leerzeichen), leere Liste. Abläufe: Entnahme (zu viel gesperrt), Zugang mit Verfall, Filter, neuer Artikel (Pflichtfelder), Ausgeben mit Lager-Abzug. Keine Konsolenfehler, nichts abgeschnitten.
 - Offen: Funktionen gegen die echte DB nur über die Oberfläche testen (Test-SQL mit Rollback war gesperrt).
 
+## Reihenfolge der Wachen (2026-12-06, bk-v99, Migration 043)
+- `wachen.reihenfolge` (Osdorf 1, Bergedorf 2), `api.wachen` sortiert danach (Lager, Fristen, Tablets). Lager: „Alle“ steht links vor den Wachen.
+- 043 ausgeführt (Nutzer), Werte per SQL geprüft.

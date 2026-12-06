@@ -207,7 +207,7 @@
     vorlageZuteilen: (id, fahrzeugId) => rpc('vorlage_zuteilen', { p_id: id, p_fahrzeug: fahrzeugId || null }),
     vorlageLoeschen: id => rpc('vorlage_loeschen', { p_id: id }),
     fristen: () => lesen('fristen', 'select=id,wache_id,fahrzeug_id,intervall,vorlauf_tage'),
-    wachen: () => lesen('wachen', 'select=id,name&order=name'),
+    wachen: () => lesen('wachen', 'select=id,name&order=reihenfolge,name'),
 
     // Lager (Migration 042) ---------------------------------------------
     // bestand: eine Zeile je Wache, die diese Person sehen darf (RLS)
