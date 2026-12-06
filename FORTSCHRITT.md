@@ -627,3 +627,8 @@ Erledigt aus der alten Liste: Migrationen 007 und 010 sind eingespielt, „Neues
 - Committet und gepusht (e101274). Website über Release-Lauf 47414924710 aktualisiert (bk-v97 live). `push-senden` über Lauf 47414931504 hochgeladen (Version 10).
 - Getestet in Edge mit nachgebildeten Antworten: alle 11 Mac-Module laden, Tablet startet, App in fremdem iframe bleibt unsichtbar. 041 ausgeführt (Nutzer), Dashboard-Einstellungen gesetzt (laut Nutzer).
 - Geprüft auf Supabase per SQL (Transaktion, zurückgerollt): `anon` liest keine Tabelle; anonymes Konto ohne Kopplung sieht 0 Zeilen überall (auch Fotos) und darf nichts ändern; 10 Fehlversuche einer IP mit 10 Konten sperren den 11. Versuch auch mit richtigem Code; andere IP koppelt, Tablet sieht nur seinen KTW, seine Vorlage und Wache; gesperrtes Tablet sieht sofort nichts; MPGler mit Sitzung sieht alles, mit fremder Sitzungs-ID nichts. `anonyme_aufraeumen` löscht nur alte anonyme Konten ohne Tablet. Keine Testdaten zurückgeblieben.
+
+## Einstellungen: tote Benachrichtigungen entfernt (2026-12-06, ohne Versionssprung)
+- Gruppe „Checklisten“ in Einstellungen › Benachrichtigungen entfernt. „Checkliste zum Gegenzeichnen“ hörte auf `checkliste_abgeschlossen`, das seit Migration 028 nicht mehr geloggt wird. „Checkliste überfällig“ wurde nie gebaut.
+- Offen: toter Zweig `checkliste_fertig` in `push-senden`, Satz in `PLANUNG.md` (Anlässe). DB-Werte bleiben.
+- Geprüft: Syntax (`node --check`). Nicht im Browser getestet. `VERSION` bleibt bk-v97 (Wunsch des Nutzers).
