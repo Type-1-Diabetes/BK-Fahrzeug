@@ -645,3 +645,11 @@ Erledigt aus der alten Liste: Migrationen 007 und 010 sind eingespielt, „Neues
 ## Reihenfolge der Wachen (2026-12-06, bk-v99, Migration 043)
 - `wachen.reihenfolge` (Osdorf 1, Bergedorf 2), `api.wachen` sortiert danach (Lager, Fristen, Tablets). Lager: „Alle“ steht links vor den Wachen.
 - 043 ausgeführt (Nutzer), Werte per SQL geprüft.
+
+## Lager: Vorschlagsliste, ohne „Inhalt“, Artikel je Wache (2026-12-06, bk-v100)
+- Artikel, Kategorie und Lagerort zeigen Vorschläge in einer eigenen Liste im Stil der Auswahllisten (`.auswahl-liste`, am Mac klein) statt der Browser-Liste (`<datalist>`). Höchstens 8 Treffer, Wortanfang zuerst, Treffer fett. Kategorie und Lagerort zeigen beim Antippen alle vorhandenen Werte. Tasten: ↑/↓, Enter übernimmt (speichert nicht), Esc schließt nur die Liste.
+- Getestet mit nachgebildeten Antworten: Mac hell/dunkel, iPad quer, Handy. Keine Konsolenfehler.
+- Feld „Inhalt“ (je Einheit) aus Formular, Kopfzeile, Suche und CSV entfernt (Nutzerwunsch: nur Einheit und Menge). Spalte `lager_artikel.inhalt` bleibt in der DB, alte Werte bleiben beim Speichern erhalten. Mindest- und Startbestand zeigen die Einheit dahinter („3 Kartons“), folgt der Auswahl.
+- Artikel je Wache: Ein Artikel gehört zu den Wachen, für die es eine Zeile in `lager_bestand` gibt (keine Migration). Reiter Osdorf/Bergedorf zeigt nur Artikel dieser Wache, „Neuer Artikel“ legt ihn nur dort an. Bei „Alle“ muss oben die Wache gewählt werden. Gibt es den Namen schon in der anderen Wache, fragt die App „Auch im Lager …?“ und ergänzt den vorhandenen Artikel (Bestand per `lager_zaehlen`). In „Alle“ steht bei fehlender Wache „–“. Buchen, Kennzahlen, Angaben und CSV nur für die Wachen des Artikels. Ausgeben fragt nur nach Artikeln im Lager der Wache des KTW.
+- Offen: Artikel aus nur einer Wache entfernen geht noch nicht. „Löschen“ entfernt ihn aus allen Wachen (bräuchte eine neue DB-Funktion). Bisherige Artikel stehen weiter in beiden Wachen.
+- Commit, Push und Release-Lauf bk-v100.

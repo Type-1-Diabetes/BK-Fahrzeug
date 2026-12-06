@@ -131,7 +131,7 @@ BK.modul('ausgabe', {
       const fz = fahrzeuge.find(f => f.id === m.fahrzeug_id);
       if (schon || !fz) return [];
       const wache = fz.wache ? fz.wache.name : 'der Wache';
-      const nachName = new Map(lagerArtikel.map(a => [a.name.trim().toLowerCase(), a]));
+      const nachName = new Map(lagerArtikel.filter(a => (a.bestand || []).some(b => b.wache_id === fz.wache_id)).map(a => [a.name.trim().toLowerCase(), a]));
       const zeilen = m.positionen.map(p => ({ p, a: nachName.get(p.artikel.trim().toLowerCase()), n: (positionen.find(x => x.id === p.id) || {}).erhalten ?? p.menge }))
         .filter(z => z.n > 0);
       if (!zeilen.some(z => z.a)) return [];

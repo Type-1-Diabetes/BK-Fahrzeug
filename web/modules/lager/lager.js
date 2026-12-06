@@ -17,13 +17,16 @@ BK.modul('lager', {
     // Hilfen -----------------------------------------------------------------
     const menge = (n, einheit) => `${n} ${n === 1 ? einheit : (EINHEIT[einheit] || einheit)}`;
     const zeile = (x, w) => x.bestand.find(b => b.wache_id === w) || { bestand: 0, mindest: null, verfall: null };
+    // Ein Artikel gehört zu den Wachen, für die es eine Bestandszeile gibt
+    const hat = (x, w) => x.bestand.some(b => b.wache_id === w);
+    const wachenVon = x => wachen.filter(w => hat(x, w.id));
     const datumAus = s => { if (!s) return null; const [j, m, t] = s.split('-').map(Number); return new Date(j, m - 1, t); };
     const heute = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
     const tage = s => Math.round((datumAus(s) - heute()) / 864e5);
     const monat = s => { const [j, m] = s.split('-'); return `${m}/${j}`; };
     // Bestand: nur mit eingeschalteter Warnung leer/knapp/ok, sonst null
     const status = (x, w) => {
-      if (!x.warnen) return null;
+      if (!x.warnen || !hat(x, w)) return null;
       const z = zeile(x, w);
       return z.bestand === 0 ? 'leer' : z.mindest != null && z.bestand < z.mindest ? 'knapp' : 'ok';
     };
@@ -64,7 +67,7 @@ BK.modul('lager', {
     function gefiltert() {
       const q = suche.value.trim().toLowerCase(), nachOrt = gruppeWahl.value === 'ort';
       const gruppe = x => nachOrt ? x.lagerort || 'Ohne Lagerort' : x.kategorie;
-      return artikel.filter(x => (!q || [x.name, x.kategorie, x.lagerort, x.inhalt].join(' ').toLowerCase().includes(q))
+      return artikel.filter(x => (wahl === 'alle' || hat(x, wahl)) && (!q || [x.name, x.kategorie, x.lagerort].join(' ').toLowerCase().includes(q))
           && (filter === 'alle' || (filter === 'knapp' ? nachbestellen(x) : verfaellt(x))))
         .map(x => ({ ...x, gruppe: gruppe(x) }))
         .sort((a, b) => (a.gruppe === 'Ohne Lagerort') - (b.gruppe === 'Ohne Lagerort') || a.gruppe.localeCompare(b.gruppe, 'de', { numeric: true }) || a.name.localeCompare(b.name, 'de'));
@@ -74,8 +77,9 @@ BK.modul('lager', {
     // mitInspektor = false bei Suche und Filter, damit Eingaben im Inspektor bleiben
     function zeichnen(mitInspektor = true) {
       const liste = gefiltert(), alleW = wahl === 'alle', nachOrt = gruppeWahl.value === 'ort';
-      const nb = artikel.filter(x => nachbestellen(x)).length, vb = artikel.filter(x => verfaellt(x)).length;
-      root.querySelector('[data-sub]').textContent = [artikel.length === 1 ? '1 Artikel' : `${artikel.length} Artikel`,
+      const hier = artikel.filter(x => alleW || hat(x, wahl));
+      const nb = hier.filter(x => nachbestellen(x)).length, vb = hier.filter(x => verfaellt(x)).length;
+      root.querySelector('[data-sub]').textContent = [hier.length === 1 ? '1 Artikel' : `${hier.length} Artikel`,
         nb && `${nb} nachbestellen`, vb && (vb === 1 ? '1 verfällt bald' : `${vb} verfallen bald`)].filter(Boolean).join(' · ');
       const spalte3 = nachOrt ? 'Kategorie' : 'Lagerort';
       leeren(thead).append(el('tr', alleW
@@ -89,7 +93,7 @@ BK.modul('lager', {
       if (!liste.length) {
         const q = suche.value.trim();
         teil.append(el('tr', el('td.mleer', { colspan: spalten },
-          !artikel.length ? 'Noch kein Artikel im Lager. Mit + legst du den ersten an.'
+          !hier.length ? 'Noch kein Artikel im Lager. Mit + legst du den ersten an.'
           : q ? 'Nichts gefunden.' : filter === 'knapp' ? 'Alles da. Nichts muss nachbestellt werden.' : 'In den nächsten zwei Monaten verfällt nichts.')));
       }
       let letzte = null;
@@ -102,7 +106,8 @@ BK.modul('lager', {
           teil.append(el('tr.lg-kopf', el('th', { colspan: spalten, scope: 'colgroup' }, el('b', letzte), el('span', n === 1 ? '1 Artikel' : `${n} Artikel`))));
         }
         const dritte = nachOrt ? x.kategorie : x.lagerort;
-        const zahl = w => { const s = status(x, w); return el('td', { class: 'num' + (s === 'leer' || s === 'knapp' ? ' lg-' + s : ''), dataset: alleW ? { l: wacheName(w) } : {} },
+        const zahl = w => { if (!hat(x, w)) return el('td.num.lg-min.ohne-wert', { dataset: alleW ? { l: wacheName(w) } : {} }, '–');
+          const s = status(x, w); return el('td', { class: 'num' + (s === 'leer' || s === 'knapp' ? ' lg-' + s : ''), dataset: alleW ? { l: wacheName(w) } : {} },
           alleW ? String(zeile(x, w).bestand) : menge(zeile(x, w).bestand, x.einheit)); };
         const z = zeile(x, wahl), v = verfall(x, wahl);
         const zellen = alleW
@@ -135,43 +140,58 @@ BK.modul('lager', {
     // Inspektor ----------------------------------------------------------------
     let buchWache = null;
     function inspektor() {
+      vorschlagZu();
       const neu = gewaehlt === 'neu';
       const x = neu ? { name: '', kategorie: '', einheit: 'Stück', inhalt: '', lagerort: '', warnen: false, bestand: [] } : artikel.find(y => y.id === gewaehlt);
       leeren(insp);
       geaendert = false;
       insp.classList.toggle('zu', !x);
       if (!x) return;
+      const seine = neu ? [] : wachenVon(x);
       if (wahl !== 'alle') buchWache = wahl;
-      else if (!wachen.some(w => w.id === buchWache)) buchWache = wachen[0] && wachen[0].id;
+      else if (!seine.some(w => w.id === buchWache)) buchWache = seine[0] && seine[0].id;
+      // Neuer Artikel: im Reiter einer Wache nur dort, bei „Alle“ wird die Wache gewählt
+      let ziel = neu && wahl !== 'alle' ? wahl : null;
+      const zielZeile = !neu ? null : wahl !== 'alle' || wachen.length < 2
+        ? el('div', wacheName(ziel || (wachen[0] && wachen[0].id)))
+        : el('div.mseg.lg-ziel', { role: 'radiogroup', 'aria-label': 'Wache' }, wachen.map(w => el('button', { type: 'button', role: 'radio', 'aria-checked': 'false',
+            onclick: e => { ziel = w.id; geaendert = true; e.currentTarget.parentNode.querySelectorAll('button').forEach(b => { const an = b === e.currentTarget; b.classList.toggle('on', an); b.setAttribute('aria-checked', String(an)); }); } }, w.name)));
+      if (neu && !ziel && wachen.length === 1) ziel = wachen[0].id;
 
       // Angaben (gleich für neu und ändern)
-      const name = el('input.tf', { maxlength: 120, value: x.name, placeholder: 'z. B. Einmalhandschuhe M', 'aria-label': 'Artikel', list: 'lg-vorschlaege', autocomplete: 'off' });
-      const kat = el('input.tf', { maxlength: 60, value: x.kategorie, placeholder: 'z. B. Desinfektion', 'aria-label': 'Kategorie', list: 'lg-kategorien', autocomplete: 'off' });
+      const name = el('input.tf', { maxlength: 120, value: x.name, placeholder: 'z. B. Einmalhandschuhe M', 'aria-label': 'Artikel', autocomplete: 'off' });
+      const kat = el('input.tf', { maxlength: 60, value: x.kategorie, placeholder: 'z. B. Desinfektion', 'aria-label': 'Kategorie', autocomplete: 'off' });
       const einheit = el('select.tf', { 'aria-label': 'Einheit' }, ...Object.keys(EINHEIT).map(k => el('option', { value: k, selected: x.einheit === k }, k)));
-      const inhalt = el('input.tf', { maxlength: 60, value: x.inhalt || '', placeholder: 'z. B. 100 Stück', 'aria-label': 'Inhalt je Einheit' });
-      const ort = el('input.tf', { maxlength: 40, value: x.lagerort || '', placeholder: 'z. B. Schrank 1', 'aria-label': 'Lagerort', list: 'lg-orte', autocomplete: 'off' });
+      const ort = el('input.tf', { maxlength: 40, value: x.lagerort || '', placeholder: 'z. B. Schrank 1', 'aria-label': 'Lagerort', autocomplete: 'off' });
+      vorschlag(name, () => vorschlaege, false);
+      vorschlag(kat, () => artikel.map(y => y.kategorie), true);
+      vorschlag(ort, () => artikel.map(y => y.lagerort), true);
       const zahlFeld = (wert, label, max = 9999) => el('input.tf.sm', { type: 'number', min: 0, max, inputmode: 'numeric', value: wert ?? '', 'aria-label': label });
       const warnen = el('input.schalter', { type: 'checkbox', role: 'switch', checked: x.warnen, 'aria-label': 'Bei wenig Bestand warnen' });
       const minFelder = {}, vfFelder = {}, startFelder = {};
-      for (const w of wachen) {
+      const fw = neu ? [{ id: 'ziel', name: '' }] : seine;  // neu: ein Satz Felder für die gewählte Wache
+      for (const w of fw) {
         const z = zeile(x, w.id);
         minFelder[w.id] = zahlFeld(z.mindest ?? (neu ? 1 : ''), 'Mindestbestand ' + w.name);
         vfFelder[w.id] = el('input.tf', { type: 'date', value: z.verfall || '', min: '2000-01-01', max: '2100-12-31', 'aria-label': 'Nächster Verfall ' + w.name });
         startFelder[w.id] = zahlFeld(0, 'Bestand ' + w.name);
       }
-      const paar = felder => el('div.lg-paar', wachen.map(w => el('label', el('span', w.name), felder[w.id])));
-      const minBlock = paar(minFelder);
+      // Mit Einheit dahinter (z. B. „3 Kartons“), folgt der Auswahl „Einheit“
+      const paar = (felder, mitEinheit) => el('div.lg-paar', fw.map(w => el('label', ...[el('span', w.name), felder[w.id],
+        mitEinheit ? el('small.lg-einh', EINHEIT[einheit.value] || einheit.value) : null].filter(Boolean))));
+      const minBlock = paar(minFelder, true);
       minBlock.hidden = !warnen.checked;
       warnen.addEventListener('change', () => { minBlock.hidden = !warnen.checked; });
       const angaben = el('div.kv',
+        ...(neu ? [el('span.l', 'Wache'), zielZeile] : []),
         el('span.l', 'Artikel'), el('div', name, neu ? el('div.feld-hinweis', 'Vorschläge kommen aus der Checklisten-Vorlage. Eigene Namen gehen auch.') : null),
         el('span.l', 'Kategorie'), el('div', kat),
         el('span.l', 'Einheit'), el('div', einheit),
-        el('span.l', 'Inhalt'), el('div', inhalt),
         el('span.l', 'Lagerort'), el('div', ort, el('div.feld-hinweis', 'Artikel mit gleichem Lagerort stehen zusammen, z. B. alles aus Schrank 1.')),
         el('span.l', 'Warnen'), el('div', el('label.lg-schalter', warnen, 'Bei wenig Bestand warnen'), minBlock),
         el('span.l', 'Verfall'), el('div', paar(vfFelder), el('div.feld-hinweis', 'Das nächste Verfallsdatum. Leer lassen, wenn nichts verfällt.')),
-        ...(neu ? [el('span.l', 'Bestand'), el('div', paar(startFelder))] : []));
+        ...(neu ? [el('span.l', 'Bestand'), el('div', paar(startFelder, true))] : []));
+      einheit.addEventListener('change', () => angaben.querySelectorAll('.lg-einh').forEach(e => { e.textContent = EINHEIT[einheit.value] || einheit.value; }));
       angaben.addEventListener('input', () => { geaendert = true; });
       angaben.addEventListener('change', () => { geaendert = true; });
 
@@ -179,13 +199,30 @@ BK.modul('lager', {
       const sichern = el('button.pbtn.def', { type: 'button', dataset: { sichern: '' }, title: 'Speichern (⌘S / Strg+S)', onclick: e => mitStatus(e.currentTarget, async () => {
         if (!name.value.trim()) { alertDialog('Name fehlt', 'Bitte eintragen, wie der Artikel heißt.'); return false; }
         if (!kat.value.trim()) { alertDialog('Kategorie fehlt', 'Bitte eine Kategorie eintragen, z. B. Desinfektion.'); return false; }
-        const daten = wachen.map(w => ({ wache: w.id, mindest: warnen.checked ? zahl(minFelder[w.id], 9999) : (zeile(x, w.id).mindest ?? null),
+        if (neu && !ziel) { alertDialog('Wache fehlt', 'Bitte wählen, in welches Lager der Artikel kommt.'); return false; }
+        const daten = fw.map(w => ({ wache: neu ? ziel : w.id, mindest: warnen.checked ? zahl(minFelder[w.id], 9999) : (zeile(x, w.id).mindest ?? null),
           verfall: vfFelder[w.id].value || null, ...(neu ? { bestand: zahl(startFelder[w.id], 9999) ?? 0 } : {}) }));
         if (daten.some(d => Number.isNaN(d.mindest) || Number.isNaN(d.bestand))) { alertDialog('Zahl prüfen', 'Mindestbestand und Bestand: ganze Zahlen von 0 bis 9999.'); return false; }
         if (daten.some(d => d.verfall && !/^\d{4}-\d{2}-\d{2}$/.test(d.verfall))) { alertDialog('Datum prüfen', 'Bitte ein gültiges Verfallsdatum eintragen oder das Feld leeren.'); return false; }
+        // Gleicher Name schon im Lager einer anderen Wache: dort ergänzen statt neu anlegen
+        const gleich = neu && artikel.find(y => y.name.trim().toLowerCase() === name.value.trim().toLowerCase());
+        if (gleich) {
+          if (hat(gleich, ziel)) { alertDialog('Gibt es schon', `„${gleich.name}“ ist schon im Lager ${wacheName(ziel)}.`); return false; }
+          if (!await confirmDialog(`Auch im Lager ${wacheName(ziel)}?`, `„${gleich.name}“ gibt es schon im Lager ${wachenVon(gleich).map(w => w.name).join(' und ')}. Kategorie, Einheit und Lagerort bleiben wie dort.`, { confirmLabel: 'Hinzufügen' })) return false;
+          try {
+            const d = daten[0];
+            await api.lagerArtikelSpeichern(gleich.id, { ...gleich, warnen: gleich.warnen || warnen.checked },
+              [...gleich.bestand.map(b => ({ wache: b.wache_id, mindest: b.mindest, verfall: b.verfall })), { wache: ziel, mindest: d.mindest, verfall: d.verfall }]);
+            if (d.bestand > 0) await api.lagerZaehlen(gleich.id, ziel, d.bestand);
+            showToast(`${gleich.name} im Lager ${wacheName(ziel)} hinzugefügt`);
+            geaendert = false; gewaehlt = gleich.id; buchungen = null;
+            await laden();
+          } catch (err) { alertDialog('Nicht gespeichert', err.message); return false; }
+          return;
+        }
         try {
           const id = await api.lagerArtikelSpeichern(neu ? null : x.id, { name: name.value.trim(), kategorie: kat.value.trim(), einheit: einheit.value,
-            inhalt: inhalt.value.trim(), lagerort: ort.value.trim(), warnen: warnen.checked }, daten);
+            inhalt: x.inhalt || '', lagerort: ort.value.trim(), warnen: warnen.checked }, daten);
           showToast(neu ? `${name.value.trim()} angelegt` : 'Gespeichert');
           geaendert = false; gewaehlt = id; buchungen = null;
           await laden();
@@ -194,7 +231,6 @@ BK.modul('lager', {
 
       if (neu) {
         insp.append(mac.zuKnopf(schliessen), el('h2', 'Neuer Artikel'),
-          el('div.m', 'Gilt für alle Wachen. Bestand, Mindestbestand und Verfall zählen je Wache.'),
           el('div.lg-abschnitt', angaben), el('div.acts', sichern));
         name.focus();
         return;
@@ -248,8 +284,8 @@ BK.modul('lager', {
           buchen.textContent = k === 'zu' ? 'Zugang buchen' : 'Entnahme buchen';
           vfZeile.hidden = k !== 'zu'; setzen(anzahl);
         } }, t)));
-      const wachWahl = wahl === 'alle' && wachen.length > 1 ? el('select.tf.auto', { 'aria-label': 'Wache', onchange: e => { buchWache = e.target.value; setzen(anzahl); } },
-        ...wachen.map(w => el('option', { value: w.id, selected: w.id === buchWache }, w.name))) : null;
+      const wachWahl = wahl === 'alle' && seine.length > 1 ? el('select.tf.auto', { 'aria-label': 'Wache', onchange: e => { buchWache = e.target.value; setzen(anzahl); } },
+        ...seine.map(w => el('option', { value: w.id, selected: w.id === buchWache }, w.name))) : null;
 
       const zaehlenKnopf = el('button.pbtn', { type: 'button', onclick: e => mitStatus(e.currentTarget, async () => {
         const t = await promptDialog(`Bestand ${wacheName(buchWache)} zählen`, `Wie viele ${EINHEIT[x.einheit] || x.einheit} „${x.name}“ liegen gerade im Lager?`,
@@ -268,12 +304,12 @@ BK.modul('lager', {
           el('span.lg-kpi-klein', x.warnen && z.mindest != null ? `Mindestens ${z.mindest}` : 'Keine Warnung'),
           z.verfall ? el('span', { class: 'lg-kpi-klein' + (f === 'ab' ? ' lg-vf-ab' : f === 'bald' ? ' lg-vf-bald' : '') }, `${f === 'ab' ? 'Abgelaufen' : 'Verfällt'} ${BK.datum(datumAus(z.verfall), false)}`) : null);
       };
-      const reihenfolge = wahl === 'alle' ? wachen : [...wachen.filter(w => w.id === wahl), ...wachen.filter(w => w.id !== wahl)];
+      const reihenfolge = wahl === 'alle' ? seine : [...seine.filter(w => w.id === wahl), ...seine.filter(w => w.id !== wahl)];
       const verlauf = el('div.tl.lg-verlauf', el('p.lg-leer', 'Lädt …'));
 
       insp.append(mac.zuKnopf(schliessen),
         el('h2', x.name),
-        el('div.m', [x.kategorie, x.lagerort, x.inhalt ? `1 ${x.einheit} = ${x.inhalt}` : null].filter(Boolean).join(' · ')),
+        el('div.m', [x.kategorie, x.lagerort].filter(Boolean).join(' · ')),
         el('div.kpis.lg-kpis', reihenfolge.map(kpi)),
         el('div.ih', 'Buchen'),
         el('div.lg-buchen',
@@ -328,8 +364,8 @@ BK.modul('lager', {
     exp.append(icon('export'));
     exp.setAttribute('aria-label', 'Export');
     exp.addEventListener('click', () => {
-      const zeilen = gefiltert().flatMap(x => wachen.map(w => { const z = zeile(x, w.id); return {
-        Artikel: x.name, Kategorie: x.kategorie, Lagerort: x.lagerort || '', Wache: w.name, Bestand: z.bestand, Einheit: x.einheit, Inhalt: x.inhalt || '',
+      const zeilen = gefiltert().flatMap(x => wachenVon(x).filter(w => wahl === 'alle' || w.id === wahl).map(w => { const z = zeile(x, w.id); return {
+        Artikel: x.name, Kategorie: x.kategorie, Lagerort: x.lagerort || '', Wache: w.name, Bestand: z.bestand, Einheit: x.einheit,
         Mindestbestand: x.warnen && z.mindest != null ? z.mindest : '', Verfall: z.verfall ? BK.datum(datumAus(z.verfall), false) : '' }; }));
       if (!exportCSV('lager-' + new Date().toISOString().slice(0, 10) + '.csv', zeilen)) alertDialog('Nichts zu exportieren', 'Die Liste ist leer.');
     });
@@ -337,19 +373,96 @@ BK.modul('lager', {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); insp.querySelector('[data-sichern]')?.click(); }
     });
 
-    // Vorschläge für Namen, Kategorien und Lagerorte
-    const listen = el('div', { hidden: true }, el('datalist', { id: 'lg-vorschlaege' }), el('datalist', { id: 'lg-kategorien' }), el('datalist', { id: 'lg-orte' }));
-    root.append(listen);
-    function vorschlaegeFuellen() {
-      const fuellen = (id, werte) => leeren(listen.querySelector('#' + id)).append(...[...new Set(werte.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'de', { numeric: true })).map(v => el('option', { value: v })));
-      fuellen('lg-vorschlaege', vorschlaege);
-      fuellen('lg-kategorien', artikel.map(x => x.kategorie));
-      fuellen('lg-orte', artikel.map(x => x.lagerort));
+    // Vorschläge unter Namen, Kategorie und Lagerort. Eigene Liste statt <datalist>: die zeigt der Browser riesig und ohne App-Stil.
+    let offen = null;
+    function vorschlagZu() {
+      if (!offen) return;
+      offen.box.remove();
+      offen.input.setAttribute('aria-expanded', 'false');
+      offen.input.removeAttribute('aria-activedescendant');
+      offen = null;
     }
-    api.vorlageArtikel().then(l => { vorschlaege = l.map(p => p.artikel); vorschlaegeFuellen(); }).catch(() => { /* nur Vorschläge */ });
+    this.zu = vorschlagZu;
+    function vorschlag(input, quelle, leerZeigen) {
+      input.setAttribute('role', 'combobox');
+      input.setAttribute('aria-autocomplete', 'list');
+      input.setAttribute('aria-expanded', 'false');
+      const markieren = (i, rollen) => {
+        offen.aktiv = i;
+        offen.box.querySelectorAll('.auswahl-option').forEach((z, j) => z.classList.toggle('aktiv', j === i));
+        const z = offen.box.children[i];
+        if (z) input.setAttribute('aria-activedescendant', z.id); else input.removeAttribute('aria-activedescendant');
+        if (z && rollen) {
+          const b = offen.box;
+          if (z.offsetTop < b.scrollTop) b.scrollTop = z.offsetTop - 4;
+          else if (z.offsetTop + z.offsetHeight > b.scrollTop + b.clientHeight) b.scrollTop = z.offsetTop + z.offsetHeight - b.clientHeight + 4;
+        }
+      };
+      const nehmen = v => { input.value = v; vorschlagZu(); input.dispatchEvent(new Event('input', { bubbles: true })); vorschlagZu(); };
+      // Treffer: am Wortanfang zuerst, Treffer fett. Ohne Eingabe nur bei kurzen Listen (Kategorie, Lagerort).
+      const zeigen = () => {
+        const q = input.value.trim().toLowerCase();
+        const treffer = (q || leerZeigen) ? [...new Set(quelle().filter(Boolean))]
+          .filter(v => v.toLowerCase().includes(q) && v.toLowerCase() !== q)
+          .sort((a, b) => b.toLowerCase().startsWith(q) - a.toLowerCase().startsWith(q) || a.localeCompare(b, 'de', { numeric: true }))
+          .slice(0, q ? 8 : 50) : [];
+        if (!treffer.length) { vorschlagZu(); return; }
+        if (!offen || offen.input !== input) {
+          vorschlagZu();
+          const box = el('div.auswahl-liste.lg-vorschlag', { role: 'listbox', id: 'lg-vorschlag', 'aria-label': 'Vorschläge' });
+          box.classList.toggle('klein', !!input.closest('.huelle-mac') && !input.closest('.blatt'));
+          document.body.append(box);
+          input.setAttribute('aria-controls', 'lg-vorschlag');
+          input.setAttribute('aria-expanded', 'true');
+          offen = { input, box, aktiv: -1, platz };
+        }
+        offen.treffer = treffer;
+        leeren(offen.box).append(...treffer.map((v, i) => {
+          const a = q ? v.toLowerCase().indexOf(q) : 0;
+          return el('div.auswahl-option', { role: 'option', id: 'lg-vorschlag-' + i,
+            onpointerdown: e => e.preventDefault(), onclick: () => nehmen(v), onmousemove: () => markieren(i, false) },
+          el('span', v.slice(0, a), el('b', v.slice(a, a + q.length)), v.slice(a + q.length)));
+        }));
+        markieren(-1);
+        platz();
+      };
+      // Unter dem Feld, oben wenn unten kein Platz (wie js/auswahl.js)
+      const platz = () => {
+        const r = input.getBoundingClientRect(), b = offen.box;
+        b.style.width = Math.max(r.width, 200) + 'px';
+        const hoehe = Math.min(b.scrollHeight, 280), unten = innerHeight - r.bottom - 12, oben = r.top - 12;
+        const nachOben = unten < hoehe && oben > unten;
+        b.style.maxHeight = Math.max(100, Math.min(280, nachOben ? oben : unten)) + 'px';
+        b.style.left = Math.max(8, Math.min(r.left, innerWidth - b.offsetWidth - 8)) + 'px';
+        b.style.top = (nachOben ? r.top - Math.min(hoehe, oben) - 4 : r.bottom + 4) + 'px';
+        b.classList.toggle('nach-oben', nachOben);
+      };
+      input.addEventListener('input', () => { if (document.activeElement === input) zeigen(); });
+      input.addEventListener('focus', zeigen);
+      input.addEventListener('blur', vorschlagZu);
+      input.addEventListener('keydown', e => {
+        if (!offen || offen.input !== input) { if (e.key === 'ArrowDown') { e.preventDefault(); zeigen(); } return; }
+        const n = offen.treffer.length;
+        if (e.key === 'ArrowDown') { e.preventDefault(); markieren((offen.aktiv + 1) % n, true); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); markieren(offen.aktiv <= 0 ? n - 1 : offen.aktiv - 1, true); }
+        else if (e.key === 'Enter' && offen.aktiv >= 0) { e.preventDefault(); e.stopPropagation(); nehmen(offen.treffer[offen.aktiv]); }
+        else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); vorschlagZu(); }
+        else if (e.key === 'Tab') vorschlagZu();
+      });
+    }
+    // Beim Scrollen mitwandern, beim Ändern der Fenstergröße schließen
+    const zuBeiScroll = e => {
+      if (!offen || offen.box.contains(e.target)) return;
+      const r = offen.input.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) vorschlagZu(); else offen.platz();
+    };
+    addEventListener('scroll', zuBeiScroll, true);
+    addEventListener('resize', vorschlagZu);
+    this.aus = () => { removeEventListener('scroll', zuBeiScroll, true); removeEventListener('resize', vorschlagZu); };
+    api.vorlageArtikel().then(l => { vorschlaege = l.map(p => p.artikel); }).catch(() => { /* nur Vorschläge */ });
 
-    BK.beiNeu(async () => { if (!geaendert) { buchungen = null; await laden(); vorschlaegeFuellen(); } });
+    BK.beiNeu(async () => { if (!geaendert) { buchungen = null; await laden(); } });
     await laden();
-    vorschlaegeFuellen();
   },
+  stop() { this.zu?.(); this.aus?.(); },
 });

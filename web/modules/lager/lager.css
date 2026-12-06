@@ -43,11 +43,20 @@ table.tab.lg-tab tbody tr:nth-child(even):not(.sel) td { background: none; }
 .lg-paar { display: flex; flex-direction: column; gap: 6px; }
 .lg-paar label { display: flex; align-items: center; gap: 8px; color: var(--label2); min-width: 0; }
 .lg-paar label span { flex: 0 0 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lg-paar label span:empty { display: none; }
+.insp .kv .lg-ziel { display: flex; flex-direction: row; width: 100%; } .lg-ziel button { flex: 1; min-height: 28px; font-size: 13px; }
+.lg-paar small.lg-einh { font-size: 13px; white-space: nowrap; }
 .lg-paar .tf[type=date] { width: auto; flex: 1 1 auto; min-width: 0; max-width: 170px; }
 .lg-schalter { display: flex; align-items: center; gap: 8px; min-height: 24px; color: var(--label); }
 .lg-schalter + .lg-paar { margin-top: 8px; }
 .lg-abschnitt { margin-top: 14px; }
 .insp .kv:has(.lg-paar) { grid-template-columns: 96px minmax(0, 1fr); }
+
+/* Vorschläge unter Artikel, Kategorie, Lagerort (Stil von js/auswahl.js) */
+.lg-vorschlag .auswahl-option { padding: 0 12px; }
+.lg-vorschlag .auswahl-option span { padding: 4px 0; overflow-wrap: anywhere; }
+.lg-vorschlag .auswahl-option b { font-weight: 600; }
+.lg-vorschlag.klein .auswahl-option { padding: 0 8px; }
 
 /* Handy: Zahlen mit Wort davor, Gruppenkopf als Zwischenzeile */
 @media (max-width: 600px) {
