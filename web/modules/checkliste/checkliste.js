@@ -39,7 +39,7 @@ const pruefung = {
       return meldung('Fahrzeug Überprüfung',
         [el('p', '§ 20 Abs. 2 HmbRDG Überprüfung von Krankentransportwagen'),
           el('p', `${zeitraumText(zeitraum)}, fällig bis ${frist.bis}`),
-          wartet ? el('p', `Die Liste ${zeitraumText(wartet.zeitraum)} wartet noch auf die Gegenzeichnung (unter Überprüfungen).`) : null,
+          wartet ? el('p', `Die Liste ${zeitraumText(wartet.zeitraum)} wartet noch auf die Gegenzeichnung (unter KFZ Überprüfungen).`) : null,
           standardHinweis()],
         knopf);
     }

@@ -189,6 +189,8 @@
     unfaelle: () => lesen('meldungen', 'select=id,fahrzeug_id,art,gegenstand,beschreibung,gemeldet_von,status,bearbeitung,erstellt_am,erledigt_am,fahrzeug:fahrzeuge(name,kennzeichen),fotos(id,pfad),unfall:unfall_details(daten)&art=eq.unfall&order=erstellt_am.desc'),
     meldungBearbeiten: (id, status, bearbeitung) => rpc('meldung_bearbeiten', { p_meldung: id, p_status: status, p_bearbeitung: bearbeitung }),
     materialAusgeben: (id, positionen, erledigt) => rpc('material_ausgeben', { p_meldung: id, p_positionen: positionen, p_erledigt: erledigt }),
+    // Ausgeben und zugleich vom Lager der Wache abziehen (Migration 042). lager: [{ artikel, menge }]
+    materialAusgebenLager: (id, positionen, erledigt, lager) => rpc('material_ausgeben_lager', { p_meldung: id, p_positionen: positionen, p_erledigt: erledigt, p_lager: lager }),
     async fotoUrl(pfad) {
       const blob = await mitLogin('/storage/v1/object/authenticated/fotos/' + pfad, { blob: true });
       return URL.createObjectURL(blob);
@@ -206,6 +208,22 @@
     vorlageLoeschen: id => rpc('vorlage_loeschen', { p_id: id }),
     fristen: () => lesen('fristen', 'select=id,wache_id,fahrzeug_id,intervall,vorlauf_tage'),
     wachen: () => lesen('wachen', 'select=id,name&order=name'),
+
+    // Lager (Migration 042) ---------------------------------------------
+    // bestand: eine Zeile je Wache, die diese Person sehen darf (RLS)
+    lagerArtikel: () => lesen('lager_artikel', 'select=id,name,kategorie,einheit,inhalt,lagerort,warnen,bestand:lager_bestand(wache_id,bestand,mindest,verfall)&order=name'),
+    lagerBuchungen: artikelId => lesen('lager_buchungen', `artikel_id=eq.${artikelId}&select=id,wache_id,art,menge,notiz,wer_name,am&order=am.desc&limit=30`),
+    // wachen: [{ wache, mindest, verfall, bestand }] (bestand nur beim Anlegen)
+    lagerArtikelSpeichern: (id, a, wachen) => rpc('lager_artikel_speichern', { p_id: id || null, p_name: a.name, p_kategorie: a.kategorie, p_einheit: a.einheit,
+      p_inhalt: a.inhalt || null, p_lagerort: a.lagerort || null, p_warnen: !!a.warnen, p_wachen: wachen }),
+    lagerArtikelLoeschen: id => rpc('lager_artikel_loeschen', { p_id: id }),
+    // menge positiv = Zugang, negativ = Entnahme
+    lagerBuchen: (artikelId, wacheId, menge, notiz, verfall) => rpc('lager_buchen', { p_artikel: artikelId, p_wache: wacheId, p_menge: menge, p_notiz: notiz || null, p_verfall: verfall || null }),
+    lagerZaehlen: (artikelId, wacheId, bestand) => rpc('lager_zaehlen', { p_artikel: artikelId, p_wache: wacheId, p_bestand: bestand }),
+    // Wurde für diese Materialanforderung schon etwas vom Lager abgezogen?
+    lagerAbgezogen: meldungId => mitLogin(`/rest/v1/lager_buchungen?meldung_id=eq.${meldungId}&select=id&limit=1`).then(d => d.length > 0),
+    // Vorschläge für neue Lagerartikel: Artikel aus den Checklisten-Vorlagen
+    vorlageArtikel: () => lesen('vorlage_positionen', 'select=artikel&aktiv=eq.true&order=artikel'),
     fristSetzen: (wache, intervall, vorlauf) => rpc('frist_setzen', { p_wache: wache, p_intervall: intervall, p_vorlauf: vorlauf }),
     fristEntfernen: wache => rpc('frist_entfernen', { p_wache: wache }),
     bereichSpeichern: (id, vorlage, name, farbe, gruppe) => rpc('vorlage_bereich_speichern', { p_id: id, p_vorlage: vorlage, p_name: name, p_farbe: farbe, p_gruppe: gruppe }),

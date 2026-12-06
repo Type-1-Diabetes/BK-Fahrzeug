@@ -1,0 +1,62 @@
+/* Modul Lager (Mac): Tabelle in Gruppen (Lagerort oder Kategorie), Buchen im Inspektor */
+.lg-name { font-weight: 500; }
+.lg-ok { color: var(--label2); }
+table.tab td.lg-knapp, table.tab td.lg-vf-bald, .lg-vf-bald { color: var(--warn-ink); font-weight: 600; }
+table.tab td.lg-leer, table.tab td.lg-vf-ab, .lg-vf-ab { color: var(--bad-ink); font-weight: 600; }
+table.tab td.lg-min { color: var(--label2); }
+table.tab.lg-tab tbody tr.sel td { background: var(--navy2); color: #fff; }
+table.tab.lg-tab tbody tr.sel .lg-ok { color: inherit; }
+/* Lange Artikelnamen umbrechen statt die Tabelle zu verbreitern */
+table.tab.lg-tab td:nth-child(3) { white-space: normal; overflow-wrap: anywhere; max-width: 200px; }
+table.tab.lg-tab td.lg-name { white-space: normal; overflow-wrap: anywhere; min-width: 160px; max-width: 340px; padding-top: 6px; padding-bottom: 6px; }
+
+/* Gruppen: Kopf in Seitenfarbe mit Abstand, Zeilen ohne Streifen (wie gruppierte Listen) */
+.lg-tab thead th { z-index: 2; }
+.lg-tab tbody.lg-teil tr.lg-kopf th { position: sticky; top: 28px; z-index: 1; height: 40px; padding: 16px 10px 5px; text-align: left; vertical-align: bottom;
+  background: var(--bg); color: var(--label); font-size: 14px; font-weight: 400; white-space: normal; border-top: .5px solid var(--sep); border-bottom: .5px solid var(--sep); }
+.lg-tab tbody.lg-teil:first-of-type tr.lg-kopf th { border-top: 0; }
+.lg-tab tr.lg-kopf b { font-weight: 600; overflow-wrap: anywhere; }
+.lg-tab tr.lg-kopf span { margin-left: 8px; color: var(--label2); white-space: nowrap; }
+table.tab.lg-tab tbody tr:nth-child(even):not(.sel) td { background: none; }
+
+/* Inspektor */
+.lg-kpis { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.lg-kpis .kpi b { font-size: 20px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.kpi b.warnt, .kpi .lg-vf-bald { color: var(--warn-ink); } .kpi b.red, .kpi .lg-vf-ab { color: var(--bad-ink); }
+.lg-kpi-klein { display: block; margin-top: 2px; font-size: 12px; }
+.lg-buchen { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 10px; background: var(--fill); }
+.lg-buchen .tf { background: var(--bg2); height: 28px; }
+.lg-zeile { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.lg-zeile .mseg { flex: 1; } .lg-zeile .mseg button { flex: 1; min-height: 28px; font-size: 13px; }
+.lg-buchen .stepper { background: var(--bg2); box-shadow: 0 0 0 .5px var(--sep); }
+.lg-buchen .stepper button { width: 40px; height: 32px; }
+.lg-buchen .stepper button:disabled { opacity: .35; }
+.lg-buchen .stepper .q { min-width: 48px; cursor: text; }
+.lg-einh, .lg-vf-zeile > span, .lg-optional { color: var(--label2); }
+.lg-optional { font-size: 12px; }
+.lg-knoepfe > .pbtn { flex: 1 1 0; justify-content: center; }
+.lg-warn { color: var(--warn-ink); margin-top: -4px; }
+.lg-warn:empty { display: none; }
+.tl .lg-wer { display: block; font-size: 12px; color: var(--label2); }
+.lg-verlauf > div { overflow-wrap: anywhere; }
+.lg-leer { color: var(--label2); margin: 0; }
+.lg-paar { display: flex; flex-direction: column; gap: 6px; }
+.lg-paar label { display: flex; align-items: center; gap: 8px; color: var(--label2); min-width: 0; }
+.lg-paar label span { flex: 0 0 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lg-paar .tf[type=date] { width: auto; flex: 1 1 auto; min-width: 0; max-width: 170px; }
+.lg-schalter { display: flex; align-items: center; gap: 8px; min-height: 24px; color: var(--label); }
+.lg-schalter + .lg-paar { margin-top: 8px; }
+.lg-abschnitt { margin-top: 14px; }
+.insp .kv:has(.lg-paar) { grid-template-columns: 96px minmax(0, 1fr); }
+
+/* Handy: Zahlen mit Wort davor, Gruppenkopf als Zwischenzeile */
+@media (max-width: 600px) {
+  .huelle-mac table.lg-tab tbody tr.lg-kopf { display: block; padding: 0; border: 0; }
+  .huelle-mac table.lg-tab tbody.lg-teil tr.lg-kopf th { display: block; top: 0; height: auto; padding: 14px 14px 6px; padding-left: max(14px, env(safe-area-inset-left)); }
+  .huelle-mac table.lg-tab td[data-l]::before { content: attr(data-l) " "; color: var(--label2); font-weight: 400; }
+  .huelle-mac table.lg-tab td.lg-name { min-width: 50%; padding: 0; }
+  .huelle-mac table.lg-tab td.ohne-wert { display: none; }
+  .huelle-mac table.lg-tab td:has(> .lg-ok) { display: none; }
+  .huelle-mac table.lg-tab td.lg-name { max-width: none; }
+  .huelle-mac table.lg-tab tbody tr.sel td::before { color: inherit; }
+}

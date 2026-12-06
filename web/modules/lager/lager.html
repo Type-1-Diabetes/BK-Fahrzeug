@@ -1,0 +1,25 @@
+<div class="tool">
+  <div><h1>Lager</h1><div class="sub" data-sub></div></div>
+  <span class="sp"></span>
+  <div class="mseg" role="tablist" aria-label="Wache" data-wache></div>
+  <div class="mseg" role="tablist" aria-label="Filter" data-filter>
+    <button type="button" data-v="alle" class="on">Alle</button>
+    <button type="button" data-v="knapp">Nachbestellen</button>
+    <button type="button" data-v="verfall">Verfall</button>
+  </div>
+  <select class="tf auto" aria-label="Gruppieren" data-gruppe>
+    <option value="ort">Nach Lagerort</option>
+    <option value="kat">Nach Kategorie</option>
+  </select>
+  <button type="button" class="tb" data-export title="Als Tabelle (CSV) herunterladen"></button>
+  <input class="search" type="search" placeholder="Suchen" aria-label="Suchen" data-suche>
+  <button type="button" class="tb" data-neu title="Neuer Artikel" aria-label="Neuer Artikel"></button>
+</div>
+<div class="mbody">
+  <div class="tablewrap">
+    <table class="tab lg-tab">
+      <thead data-kopf></thead>
+    </table>
+  </div>
+  <aside class="insp zu" data-insp></aside>
+</div>

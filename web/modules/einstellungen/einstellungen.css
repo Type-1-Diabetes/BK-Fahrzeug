@@ -9,17 +9,6 @@
 .es-text { flex: 1; min-width: 0; }
 .es-text b { display: block; font-weight: 500; color: var(--label); }
 .es-text span { display: block; color: var(--label2); font-size: 12px; margin-top: 1px; }
-.schalter {
-  appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 34px; height: 20px; margin: 0; border-radius: 99px;
-  background: var(--fill2); transition: background-color .18s ease-out;
-}
-.schalter::after {
-  content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff;
-  box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .2s cubic-bezier(.2,.8,.2,1);
-}
-.schalter:checked { background: var(--ok); }
-.schalter:checked::after { transform: translateX(14px); }
-.schalter:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand) 45%, transparent); outline-offset: 2px; }
 .es-geraet { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .es-geraet p { margin: 0; flex: 1; min-width: 220px; color: var(--label2); line-height: 1.4; }
 /* Benachrichtigungen auf diesem Gerät: Status und Knöpfe */

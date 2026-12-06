@@ -19,3 +19,18 @@
 .aus-zusatz { display: block; font-size: 12px; color: var(--label2); margin-top: 2px; }
 .insp .aus-hinweis { text-align: left; }
 .insp .aus-sig { gap: 16px; }
+/* Frage beim Ausgeben: vom Lager abziehen (Migration 042) */
+.aus-lager { width: min(440px, 100%); max-height: calc(100dvh - 32px); overflow: auto; }
+.aus-lager-schalter { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding: 10px 12px; border-radius: 10px; background: var(--fill); font-size: 15px; }
+.aus-lager-schalter b { display: block; font-weight: 600; }
+.aus-lager-schalter span span { display: block; color: var(--label2); font-size: 13px; }
+.aus-lager-liste { margin-top: 8px; font-size: 15px; transition: opacity .15s ease-out; }
+.aus-lager-liste > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 2px; border-bottom: .5px solid var(--sep); }
+.aus-lager-name { min-width: 0; overflow-wrap: anywhere; }
+.aus-lager-info { display: block; font-size: 12px; color: var(--label2); }
+.aus-lager-info.zu-wenig { color: var(--bad-ink); font-weight: 600; }
+.aus-lager-menge { display: flex; align-items: center; gap: 6px; flex: none; color: var(--label2); font-size: 13px; }
+.aus-lager-menge .tf.sm { width: 60px; height: 30px; font-size: 15px; }
+.aus-lager-liste i { font-style: normal; color: var(--label2); white-space: nowrap; flex: none; }
+.aus-lager-liste.aus { opacity: .4; pointer-events: none; }
+._ad-btn-confirm:disabled { opacity: .45; }

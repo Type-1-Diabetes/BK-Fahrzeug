@@ -514,6 +514,12 @@
       setzen('unfaelle', meldungen.filter(m => m.art === 'unfall').length, true);
       setzen('gegenzeichnen', checklisten.filter(c => c.abgeschlossen_am).length, true);
     } catch { /* Zahlen sind nur Zusatz */ }
+    // Lager: Artikel mit Warnung, die leer oder unter dem Mindestbestand sind (eigener Versuch, damit ein Fehler die anderen Zahlen nicht stört)
+    if (document.querySelector('[data-zahl="lager"]')) try {
+      const n = (await api.lagerArtikel()).filter(a => a.warnen && a.bestand.some(b => b.bestand === 0 || (b.mindest != null && b.bestand < b.mindest))).length;
+      const z = document.querySelector('[data-zahl="lager"]');
+      if (z) { z.textContent = n ? String(n) : ''; z.classList.toggle('r', n > 0); }
+    } catch { /* Zahl ist nur Zusatz */ }
   }
 
   async function abmelden() {

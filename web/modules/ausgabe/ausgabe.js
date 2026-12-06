@@ -111,8 +111,76 @@ BK.modul('ausgabe', {
 
     async function ausgeben(m, erhalten, erledigt) {
       const positionen = m.positionen.map(p => ({ id: p.id, erhalten: erhalten[p.id] ?? (erledigt ? p.menge : null) }));
-      try { await api.materialAusgeben(m.id, positionen, erledigt); geaendert = false; showToast(`Material für ${m.fahrzeug.name} ausgegeben`); await laden(); }
-      catch (e) { alertDialog('Nicht gespeichert', e.message); return false; }
+      const lager = erledigt ? await lagerFragen(m, positionen) : [];
+      if (lager === null) return false;
+      try {
+        if (lager.length) await api.materialAusgebenLager(m.id, positionen, erledigt, lager);
+        else await api.materialAusgeben(m.id, positionen, erledigt);
+        geaendert = false;
+        showToast(lager.length ? `Material für ${m.fahrzeug.name} ausgegeben und vom Lager abgezogen` : `Material für ${m.fahrzeug.name} ausgegeben`);
+        await laden();
+      } catch (e) { alertDialog('Nicht gespeichert', e.message); return false; }
+    }
+
+    // Lager (Migration 042): Artikel mit gleichem Namen im Lager der Wache des KTW abziehen?
+    // Gibt [{ artikel, menge }] zurück, [] = nichts abziehen, null = abgebrochen.
+    async function lagerFragen(m, positionen) {
+      let lagerArtikel, fahrzeuge, schon;
+      try { [lagerArtikel, fahrzeuge, schon] = await Promise.all([api.lagerArtikel(), api.fahrzeuge(), api.lagerAbgezogen(m.id)]); }
+      catch { return []; }  // ohne Lager einfach ausgeben
+      const fz = fahrzeuge.find(f => f.id === m.fahrzeug_id);
+      if (schon || !fz) return [];
+      const wache = fz.wache ? fz.wache.name : 'der Wache';
+      const nachName = new Map(lagerArtikel.map(a => [a.name.trim().toLowerCase(), a]));
+      const zeilen = m.positionen.map(p => ({ p, a: nachName.get(p.artikel.trim().toLowerCase()), n: (positionen.find(x => x.id === p.id) || {}).erhalten ?? p.menge }))
+        .filter(z => z.n > 0);
+      if (!zeilen.some(z => z.a)) return [];
+      const EINH = { 'Stück': 'Stück', Packung: 'Packungen', Karton: 'Kartons', Box: 'Boxen', Flasche: 'Flaschen', Kanister: 'Kanister', Rolle: 'Rollen', Beutel: 'Beutel', Paar: 'Paar' };
+      const da = a => ((a.bestand || []).find(b => b.wache_id === fz.wache_id) || { bestand: 0 }).bestand;
+
+      return new Promise(fertig => {
+        const vorher = document.activeElement;
+        const abziehen = el('input.schalter', { type: 'checkbox', role: 'switch', checked: true, 'aria-label': `Vom Lager ${wache} abziehen` });
+        const ok = el('button._ad-btn-confirm', { type: 'button' }, 'Ausgeben');
+        const felder = [];
+        const liste = el('div.aus-lager-liste', zeilen.map(z => {
+          if (!z.a) return el('div', el('span.aus-lager-name', `${z.n}× ${z.p.artikel}`), el('i', 'Nicht im Lager'));
+          const f = el('input.tf.sm', { type: 'number', min: 0, max: 999, inputmode: 'numeric', value: Math.min(z.n, 999), 'aria-label': `Vom Lager abziehen: ${z.a.name}` });
+          const info = el('span.aus-lager-info');
+          felder.push({ f, a: z.a, info });
+          return el('div', el('span.aus-lager-name', `${z.n}× ${z.p.artikel}`, info), el('label.aus-lager-menge', '−', f, el('span', EINH[z.a.einheit] || z.a.einheit)));
+        }));
+        // Mehr als im Lager: Hinweis an der Zeile, „Ausgeben“ gesperrt
+        const pruefen = () => {
+          let gut = true;
+          for (const { f, a, info } of felder) {
+            const n = Number(f.value), vorrat = da(a);
+            const falsch = abziehen.checked && (f.value === '' || !Number.isInteger(n) || n < 0 || n > 999 || n > vorrat);
+            info.textContent = abziehen.checked && n > vorrat ? (vorrat ? `Im Lager nur ${vorrat}` : 'Im Lager ist nichts') : `Im Lager: ${vorrat}`;
+            info.classList.toggle('zu-wenig', falsch);
+            if (falsch) gut = false;
+          }
+          ok.disabled = !gut;
+          liste.classList.toggle('aus', !abziehen.checked);
+        };
+        liste.addEventListener('input', pruefen);
+        abziehen.addEventListener('change', pruefen);
+        const ov = el('div._ad-overlay._ad-open', { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'aus-lager-titel' });
+        const zu = wert => { ov.remove(); document.removeEventListener('keydown', taste, true); if (vorher && vorher.focus) vorher.focus(); fertig(wert); };
+        const taste = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); zu(null); } };
+        ok.addEventListener('click', () => zu(abziehen.checked ? felder.map(({ f, a }) => ({ artikel: a.id, menge: Number(f.value) })).filter(x => x.menge > 0) : []));
+        ov.addEventListener('click', e => { if (e.target === ov) zu(null); });
+        document.addEventListener('keydown', taste, true);
+        ov.append(el('div._ad-box.aus-lager',
+          el('div._ad-title', { id: 'aus-lager-titel' }, `Material für ${fz.name} ausgeben`),
+          el('div._ad-desc', `Einige Artikel gibt es im Lager ${wache}.`),
+          el('label.aus-lager-schalter', el('span', el('b', `Vom Lager ${wache} abziehen`), el('span', 'Der Bestand wird um diese Mengen kleiner.')), abziehen),
+          liste,
+          el('div._ad-footer', el('button._ad-btn-cancel', { type: 'button', onclick: () => zu(null) }, 'Abbrechen'), ok)));
+        document.body.append(ov);
+        pruefen();
+        ok.focus();
+      });
     }
 
     root.querySelector('[data-export]').onclick = () => {

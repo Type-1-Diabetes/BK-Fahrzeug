@@ -632,3 +632,13 @@ Erledigt aus der alten Liste: Migrationen 007 und 010 sind eingespielt, „Neues
 - Gruppe „Checklisten“ in Einstellungen › Benachrichtigungen entfernt. „Checkliste zum Gegenzeichnen“ hörte auf `checkliste_abgeschlossen`, das seit Migration 028 nicht mehr geloggt wird. „Checkliste überfällig“ wurde nie gebaut.
 - Offen: toter Zweig `checkliste_fertig` in `push-senden`, Satz in `PLANUNG.md` (Anlässe). DB-Werte bleiben.
 - Geprüft: Syntax (`node --check`). Nicht im Browser getestet. `VERSION` bleibt bk-v97 (Wunsch des Nutzers).
+
+## Lager, KFZ Überprüfungen (2026-12-06, bk-v98, Migration 042)
+- Seitenleiste: Bereich „Checklisten“ heißt „Überprüfungen“, Eintrag „KFZ Überprüfungen“ (auch Seitentitel und Hinweis im Prüfblatt).
+- Neues Modul `lager` (Mac, Verwaltung): eine Artikelliste für alle Wachen. Je Wache Bestand, Mindestbestand und nächstes Verfallsdatum. Warnung je Artikel ein/aus. Tabelle gruppiert nach Lagerort oder Kategorie (Kopf bleibt stehen), Filter Nachbestellen und Verfall (60 Tage), Wache umschaltbar oder alle nebeneinander, CSV-Export. Inspektor: Entnahme/Zugang mit Menge, Notiz und Verfallsdatum, „Bestand zählen“, Verlauf (wer, wann), Angaben. Namensvorschläge aus den Checklisten-Vorlagen. Zahl in der Seitenleiste = Artikel zum Nachbestellen.
+- Materialanforderungen: „Als ausgegeben markieren“ fragt, wenn Artikel gleichen Namens im Lager der Wache des KTW liegen, ob abgezogen wird (Mengen änderbar, gesperrt bei zu wenig Bestand). Ausgeben und Abziehen in einer Transaktion (`material_ausgeben_lager`), je Anforderung nur einmal.
+- Migration 042: Tabellen `lager_artikel`, `lager_bestand`, `lager_buchungen` (RLS, nur SELECT für authenticated), `intern.darf_wache`, Funktionen `lager_artikel_speichern`, `lager_artikel_loeschen`, `lager_buchen`, `lager_zaehlen`, `material_ausgeben_lager`. Grenzen gleich in Formular und DB (Name 120, Kategorie 60, Inhalt 60, Lagerort 40, Notiz 120, Menge 1–9999). Ausgeführt vom Nutzer im Dashboard (Ausführen über MCP war gesperrt). Grants und RLS per SQL geprüft.
+- `.schalter` von `einstellungen.css` nach `komponenten.css` (jetzt auch Lager und Ausgeben).
+- Getestet in Edge mit nachgebildeten Antworten: Mac 1280×800 hell/dunkel, iPad 1180×820 und 820×1180, Handy 412×900 hell/dunkel, Extremdaten (38 Artikel, lange Namen, URL ohne Leerzeichen), leere Liste. Abläufe: Entnahme (zu viel gesperrt), Zugang mit Verfall, Filter, neuer Artikel (Pflichtfelder), Ausgeben mit Lager-Abzug. Keine Konsolenfehler, nichts abgeschnitten.
+- Offen: Funktionen gegen die echte DB nur über die Oberfläche testen (Test-SQL mit Rollback war gesperrt).
+
