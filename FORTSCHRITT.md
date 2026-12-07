@@ -681,3 +681,10 @@ Erledigt aus der alten Liste: Migrationen 007 und 010 sind eingespielt, „Neues
 - Beide KTW-Fenster (neue Meldung, KFZ Überprüfung) haben oben ein Suchfeld (KTW, Kennzeichen oder Wache). Die Liste filtert beim Tippen, der oberste Treffer ist farbig als Vorschlag markiert, Enter öffnet ihn. Kein Treffer: „Kein KTW gefunden.“ (`mac.js` `ktwSuche`).
 - Am Mac steht der Cursor gleich im Suchfeld, am Handy/iPad nicht (sonst springt die Tastatur auf).
 - Geprüft mit nachgebildeten Antworten: Handy 412×900 hell/dunkel, iPad 1180×820, Mac 1280×800 hell/dunkel.
+
+## Lager: gleicher Artikel an mehreren Lagerorten und in mehreren Einheiten (2026-12-07, bk-v102)
+- Vorher galt jeder Name nur einmal („Gibt es schon“), auch wenn der Artikel in einem anderen Schrank lag oder als Karton statt Stück angelegt werden sollte.
+- Jetzt doppelt nur bei gleichem Name + Einheit + Lagerort. Liegt so ein Artikel schon in einer anderen Wache, kommt wie bisher „Auch im Lager …?“. Sonst wird ein eigener Artikel angelegt (`lager.js`).
+- Migration 044 (`044_lager_ort_einheit.sql`): eindeutiger Index jetzt auf Name, Einheit, Lagerort; Prüfung in `lager_artikel_speichern` angepasst. **Muss in Supabase ausgeführt werden.** Lokal gegen Postgres 16 geprüft (anderer Schrank/Einheit geht, gleicher Ort in anderer Schreibweise wird abgelehnt).
+- Ausgabe (Materialanforderung vom Lager abziehen): gibt es den Namen in der Wache mehrfach, nimmt sie den Artikel in Stück, sonst den mit dem größten Bestand (`ausgabe.js`).
+- Geprüft mit nachgebildeten Antworten: Liste mit drei gleichnamigen Artikeln am Handy 412×900 hell/dunkel, iPad 820×1180, Mac 1280×800 (nach Lagerort und nach Kategorie), dazu der Dialog „Gibt es schon“ und das Anlegen in anderem Schrank bzw. als Karton.

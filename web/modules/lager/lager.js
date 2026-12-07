@@ -214,10 +214,12 @@ BK.modul('lager', {
           verfall: vfFelder[w.id].value || null, ...(neu ? { bestand: zahl(startFelder[w.id], 9999) ?? 0 } : {}) }));
         if (daten.some(d => Number.isNaN(d.mindest) || Number.isNaN(d.bestand))) { alertDialog('Zahl prüfen', 'Mindestbestand und Bestand: ganze Zahlen von 0 bis 9999.'); return false; }
         if (daten.some(d => d.verfall && !/^\d{4}-\d{2}-\d{2}$/.test(d.verfall))) { alertDialog('Datum prüfen', 'Bitte ein gültiges Verfallsdatum eintragen oder das Feld leeren.'); return false; }
-        // Gleicher Name schon im Lager einer anderen Wache: dort ergänzen statt neu anlegen
-        const gleich = neu && artikel.find(y => y.name.trim().toLowerCase() === name.value.trim().toLowerCase());
+        // Gleicher Name, Lagerort und Einheit schon im Lager einer anderen Wache: dort ergänzen statt neu anlegen.
+        // Anderer Lagerort oder andere Einheit ist ein eigener Artikel.
+        const klein = s => (s || '').trim().toLowerCase();
+        const gleich = neu && artikel.find(y => klein(y.name) === klein(name.value) && klein(y.lagerort) === klein(ort.value) && y.einheit === einheit.value);
         if (gleich) {
-          if (hat(gleich, ziel)) { alertDialog('Gibt es schon', `„${gleich.name}“ ist schon im Lager ${wacheName(ziel)}.`); return false; }
+          if (hat(gleich, ziel)) { alertDialog('Gibt es schon', `„${gleich.name}“ (${gleich.einheit}${gleich.lagerort ? ', ' + gleich.lagerort : ''}) ist schon im Lager ${wacheName(ziel)}.`); return false; }
           if (!await confirmDialog(`Auch im Lager ${wacheName(ziel)}?`, `„${gleich.name}“ gibt es schon im Lager ${wachenVon(gleich).map(w => w.name).join(' und ')}. Kategorie, Einheit und Lagerort bleiben wie dort.`, { confirmLabel: 'Hinzufügen' })) return false;
           try {
             const d = daten[0];

@@ -131,12 +131,14 @@ BK.modul('ausgabe', {
       const fz = fahrzeuge.find(f => f.id === m.fahrzeug_id);
       if (schon || !fz) return [];
       const wache = fz.wache ? fz.wache.name : 'der Wache';
-      const nachName = new Map(lagerArtikel.filter(a => (a.bestand || []).some(b => b.wache_id === fz.wache_id)).map(a => [a.name.trim().toLowerCase(), a]));
+      const da = a => ((a.bestand || []).find(b => b.wache_id === fz.wache_id) || { bestand: 0 }).bestand;
+      // Gleicher Name mehrfach (andere Einheit oder anderer Lagerort): Stück zuerst, sonst der größte Bestand
+      const nachName = new Map(lagerArtikel.filter(a => (a.bestand || []).some(b => b.wache_id === fz.wache_id))
+        .sort((a, b) => (a.einheit === 'Stück') - (b.einheit === 'Stück') || da(a) - da(b)).map(a => [a.name.trim().toLowerCase(), a]));
       const zeilen = m.positionen.map(p => ({ p, a: nachName.get(p.artikel.trim().toLowerCase()), n: (positionen.find(x => x.id === p.id) || {}).erhalten ?? p.menge }))
         .filter(z => z.n > 0);
       if (!zeilen.some(z => z.a)) return [];
       const EINH = { 'Stück': 'Stück', Packung: 'Packungen', Karton: 'Kartons', Box: 'Boxen', Flasche: 'Flaschen', Kanister: 'Kanister', Rolle: 'Rollen', Beutel: 'Beutel', Paar: 'Paar' };
-      const da = a => ((a.bestand || []).find(b => b.wache_id === fz.wache_id) || { bestand: 0 }).bestand;
 
       return new Promise(fertig => {
         const vorher = document.activeElement;
