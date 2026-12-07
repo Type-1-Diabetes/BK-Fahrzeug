@@ -657,3 +657,11 @@ Erledigt aus der alten Liste: Migrationen 007 und 010 sind eingespielt, „Neues
 ## Lager: Vorschläge nicht mehr unter der Handy-Tastatur (2026-12-07)
 - Die Vorschlagsliste (Artikel, Kategorie, Lagerort) rechnet mit dem sichtbaren Bereich ohne Bildschirmtastatur (`visualViewport`). Ist unter dem Feld zu wenig Platz, öffnet sie oberhalb. Öffnet oder schließt die Tastatur, wandert die Liste mit, statt zu schließen (vorher schloss `resize` die Liste, auf Android verschwand sie dadurch teilweise ganz).
 - Getestet mit nachgebildeter Tastatur und Testdaten: Handy 412×900 hell/dunkel, iPad 820×1180 und 1180×820, Mac 1280×800 hell/dunkel. Vorher lag die Liste unter der Tastatur, jetzt darüber. Mac unverändert. Nicht auf echtem Gerät getestet. Ohne Versionssprung (`VERSION` unverändert).
+
+## Lager: Wachen im Reiter „Alle“ getrennt (2026-12-07)
+- Reiter „Alle“ zeigt je Wache einen eigenen Block: großer, getönter Wachen-Kopf mit Anzahl (bleibt am Mac/iPad beim Scrollen oben stehen), darunter die Lagerorte bzw. Kategorien. Wachen mischen sich nicht mehr, der kleine Wachen-Text in der Zeile ist weg.
+- Ein Artikel in beiden Wachen steht in beiden Blöcken mit eigenem Bestand, Mindestbestand und Verfall. Spalten wie im Reiter einer Wache (Status, Artikel, Kategorie/Lagerort, Bestand, Mindestens, Verfall).
+- Antippen einer Zeile wählt den Artikel und stellt „Buchen“ auf diese Wache, die Kennzahl dieser Wache steht vorne. Wechsel der Wache im Inspektor markiert die passende Zeile.
+- Filter/Suche ohne Treffer in einer Wache: Zeile „Nichts gefunden.“ o. Ä. unter ihrem Kopf.
+- Kategorie-Spalte bricht nicht mehr mitten im Wort um („Beatmun g“).
+- Geprüft mit nachgebildeten Antworten: Handy 412×900, iPad 820×1180 und 1180×820, Mac 1280×800, hell und dunkel. Offen: Am Handy bleibt der Wachen-Kopf beim Scrollen nicht stehen (Tabelle ist dort Blocklayout, wie bei den Lagerort-Köpfen).

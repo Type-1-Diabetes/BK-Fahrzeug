@@ -35,8 +35,8 @@ BK.modul('lager', {
     const nachbestellen = (x, ws = imBlick()) => ws.some(w => ['leer', 'knapp'].includes(status(x, w)));
     const verfaellt = (x, ws = imBlick()) => ws.some(w => ['ab', 'bald'].includes(verfall(x, w)));
     const wacheName = id => (wachen.find(w => w.id === id) || {}).name || '–';
-    function statusZelle(x) {
-      const ws = imBlick(), s = ws.map(w => status(x, w)), f = ws.map(w => verfall(x, w));
+    function statusZelle(x, ws) {
+      const s = ws.map(w => status(x, w)), f = ws.map(w => verfall(x, w));
       if (s.includes('leer')) return el('span.pill.offen', 'Leer');
       if (s.includes('knapp')) return el('span.pill.in_bearbeitung', 'Knapp');
       if (f.includes('ab')) return el('span.pill.offen', 'Abgelaufen');
@@ -60,66 +60,73 @@ BK.modul('lager', {
         ...wachen.map(w => el('button', { type: 'button', dataset: { v: w.id }, class: w.id === wahl ? 'on' : null }, w.name)));
       wacheLeiste.hidden = wachen.length < 2;
       if (gewaehlt && gewaehlt !== 'neu' && !artikel.some(x => x.id === gewaehlt)) gewaehlt = null;
-      if (!gewaehlt) gewaehlt = mac.ersteWahl(gefiltert());
+      if (!gewaehlt) {
+        const erste = wahl === 'alle' ? wachen.map(w => gefiltert(w.id)).find(l => l.length) : gefiltert();
+        gewaehlt = mac.ersteWahl(erste || []);
+      }
       zeichnen();
     }
 
-    function gefiltert() {
+    // w: eine Wache oder 'alle'
+    function gefiltert(w = wahl) {
       const q = suche.value.trim().toLowerCase(), nachOrt = gruppeWahl.value === 'ort';
       const gruppe = x => nachOrt ? x.lagerort || 'Ohne Lagerort' : x.kategorie;
-      return artikel.filter(x => (wahl === 'alle' || hat(x, wahl)) && (!q || [x.name, x.kategorie, x.lagerort].join(' ').toLowerCase().includes(q))
-          && (filter === 'alle' || (filter === 'knapp' ? nachbestellen(x) : verfaellt(x))))
+      const ws = w === 'alle' ? wachen.map(v => v.id) : [w];
+      return artikel.filter(x => (w === 'alle' || hat(x, w)) && (!q || [x.name, x.kategorie, x.lagerort].join(' ').toLowerCase().includes(q))
+          && (filter === 'alle' || (filter === 'knapp' ? nachbestellen(x, ws) : verfaellt(x, ws))))
         .map(x => ({ ...x, gruppe: gruppe(x) }))
         .sort((a, b) => (a.gruppe === 'Ohne Lagerort') - (b.gruppe === 'Ohne Lagerort') || a.gruppe.localeCompare(b.gruppe, 'de', { numeric: true }) || a.name.localeCompare(b.name, 'de'));
     }
 
     // Tabelle: eine tbody je Gruppe, der Gruppenkopf bleibt beim Scrollen stehen.
+    // Bei „Alle“ je Wache ein eigener Block mit Wachen-Kopf, Artikel in beiden Wachen stehen in beiden Blöcken.
     // mitInspektor = false bei Suche und Filter, damit Eingaben im Inspektor bleiben
     function zeichnen(mitInspektor = true) {
-      const liste = gefiltert(), alleW = wahl === 'alle', nachOrt = gruppeWahl.value === 'ort';
+      const alleW = wahl === 'alle', nachOrt = gruppeWahl.value === 'ort';
       const hier = artikel.filter(x => alleW || hat(x, wahl));
       const nb = hier.filter(x => nachbestellen(x)).length, vb = hier.filter(x => verfaellt(x)).length;
       root.querySelector('[data-sub]').textContent = [hier.length === 1 ? '1 Artikel' : `${hier.length} Artikel`,
         nb && `${nb} nachbestellen`, vb && (vb === 1 ? '1 verfällt bald' : `${vb} verfallen bald`)].filter(Boolean).join(' · ');
-      const spalte3 = nachOrt ? 'Kategorie' : 'Lagerort';
-      leeren(thead).append(el('tr', alleW
-        ? [el('th', 'Status'), el('th', 'Artikel'), el('th', spalte3), ...wachen.map(w => el('th.num', w.name)), el('th', 'Einheit')]
-        : [el('th', 'Status'), el('th', 'Artikel'), el('th', spalte3), el('th.num', 'Bestand'), el('th.num', 'Mindestens'), el('th', 'Verfall')]));
+      leeren(thead).append(el('tr', [el('th', 'Status'), el('th', 'Artikel'), el('th', nachOrt ? 'Kategorie' : 'Lagerort'),
+        el('th.num', 'Bestand'), el('th.num', 'Mindestens'), el('th', 'Verfall')]));
       tabelle.classList.toggle('lg-alle', alleW);
       tabelle.querySelectorAll('tbody').forEach(t => t.remove());
-      const spalten = alleW ? 4 + wachen.length : 6;
-      let teil = el('tbody');
-      tabelle.append(teil);
-      if (!liste.length) {
-        const q = suche.value.trim();
-        teil.append(el('tr', el('td.mleer', { colspan: spalten },
-          !hier.length ? 'Noch kein Artikel im Lager. Mit + legst du den ersten an.'
-          : q ? 'Nichts gefunden.' : filter === 'knapp' ? 'Alles da. Nichts muss nachbestellt werden.' : 'In den nächsten zwei Monaten verfällt nichts.')));
-      }
-      let letzte = null;
-      for (const x of liste) {
-        if (x.gruppe !== letzte) {
-          letzte = x.gruppe;
-          const n = liste.filter(y => y.gruppe === letzte).length;
-          if (teil.children.length) tabelle.append(teil = el('tbody'));
-          teil.className = 'lg-teil';
-          teil.append(el('tr.lg-kopf', el('th', { colspan: spalten, scope: 'colgroup' }, el('b', letzte), el('span', n === 1 ? '1 Artikel' : `${n} Artikel`))));
+      const spalten = 6, q = suche.value.trim();
+      const bloecke = alleW ? wachen.map(w => [w, gefiltert(w.id)]) : [[null, gefiltert()]];
+      const leerText = q ? 'Nichts gefunden.' : filter === 'knapp' ? 'Alles da. Nichts muss nachbestellt werden.' : 'In den nächsten zwei Monaten verfällt nichts.';
+      if (!bloecke.some(([, l]) => l.length)) {
+        tabelle.append(el('tbody', el('tr', el('td.mleer', { colspan: spalten }, !hier.length ? 'Noch kein Artikel im Lager. Mit + legst du den ersten an.' : leerText))));
+      } else for (const [w, liste] of bloecke) {
+        const wid = w ? w.id : wahl;
+        if (w) {
+          tabelle.append(el('tbody.lg-wache', el('tr.lg-wkopf', el('th', { colspan: spalten, scope: 'colgroup' },
+            el('b', w.name), el('span', liste.length === 1 ? '1 Artikel' : `${liste.length} Artikel`)))));
+          if (!liste.length) tabelle.append(el('tbody', el('tr', el('td.mleer.lg-wleer', { colspan: spalten },
+            q || filter !== 'alle' ? leerText : `Noch kein Artikel im Lager ${w.name}.`))));
         }
-        const dritte = nachOrt ? x.kategorie : x.lagerort;
-        const zahl = w => { if (!hat(x, w)) return el('td.num.lg-min.ohne-wert', { dataset: alleW ? { l: wacheName(w) } : {} }, '–');
-          const s = status(x, w); return el('td', { class: 'num' + (s === 'leer' || s === 'knapp' ? ' lg-' + s : ''), dataset: alleW ? { l: wacheName(w) } : {} },
-          alleW ? String(zeile(x, w).bestand) : menge(zeile(x, w).bestand, x.einheit)); };
-        const z = zeile(x, wahl), v = verfall(x, wahl);
-        const zellen = alleW
-          ? [el('td', statusZelle(x)), el('td.lg-name', x.name), el('td', { class: dritte ? null : 'ohne-wert' }, dritte || '–'), ...wachen.map(w => zahl(w.id)), el('td', EINHEIT[x.einheit] || x.einheit)]
-          : [el('td', statusZelle(x)), el('td.lg-name', x.name), el('td', { class: dritte ? null : 'ohne-wert' }, dritte || '–'), zahl(wahl),
-             el('td', { class: 'num lg-min' + (x.warnen && z.mindest != null ? '' : ' ohne-wert'), dataset: { l: 'Mindestens' } }, x.warnen && z.mindest != null ? String(z.mindest) : '–'),
-             el('td', { class: z.verfall ? 'lg-vf lg-vf-' + v : 'ohne-wert', dataset: { l: 'Verfall' } }, z.verfall ? monat(z.verfall) : '–')];
-        teil.append(el('tr', { dataset: { id: x.id }, class: x.id === gewaehlt ? 'sel' : null, onclick: () => waehlen(x.id) }, zellen));
+        let letzte = null, teil = null;
+        for (const x of liste) {
+          if (x.gruppe !== letzte) {
+            letzte = x.gruppe;
+            const n = liste.filter(y => y.gruppe === letzte).length;
+            tabelle.append(teil = el('tbody.lg-teil', el('tr.lg-kopf', el('th', { colspan: spalten, scope: 'colgroup' }, el('b', letzte), el('span', n === 1 ? '1 Artikel' : `${n} Artikel`)))));
+          }
+          const dritte = nachOrt ? x.kategorie : x.lagerort, z = zeile(x, wid), v = verfall(x, wid), s = status(x, wid);
+          teil.append(el('tr', { dataset: { id: alleW ? `${x.id}:${wid}` : x.id }, onclick: e => waehlen(e.currentTarget.dataset.id) }, [
+            el('td', statusZelle(x, [wid])), el('td.lg-name', x.name), el('td', { class: dritte ? null : 'ohne-wert' }, dritte || '–'),
+            el('td', { class: 'num' + (s === 'leer' || s === 'knapp' ? ' lg-' + s : ''), dataset: { l: 'Bestand' } }, menge(z.bestand, x.einheit)),
+            el('td', { class: 'num lg-min' + (x.warnen && z.mindest != null ? '' : ' ohne-wert'), dataset: { l: 'Mindestens' } }, x.warnen && z.mindest != null ? String(z.mindest) : '–'),
+            el('td', { class: z.verfall ? 'lg-vf lg-vf-' + v : 'ohne-wert', dataset: { l: 'Verfall' } }, z.verfall ? monat(z.verfall) : '–')]));
+        }
       }
       zahlSeitenleiste();
       if (mitInspektor) inspektor();
+      markieren();
     }
+
+    // Gewählte Zeile: bei „Alle“ die Zeile der Wache, für die gebucht wird
+    const schluessel = () => wahl === 'alle' ? `${gewaehlt}:${buchWache}` : gewaehlt;
+    const markieren = () => tabelle.querySelectorAll('tr[data-id]').forEach(tr => tr.classList.toggle('sel', tr.dataset.id === schluessel()));
 
     function zahlSeitenleiste() {
       const z = document.querySelector('[data-zahl="lager"]');
@@ -127,11 +134,14 @@ BK.modul('lager', {
       if (z) { z.textContent = n ? String(n) : ''; z.classList.toggle('r', n > 0); }
     }
 
-    async function waehlen(id) {
-      if (id === gewaehlt || !await weiter()) return;
-      gewaehlt = id; buchungen = null;
-      tabelle.querySelectorAll('tr[data-id]').forEach(tr => tr.classList.toggle('sel', tr.dataset.id === id));
+    async function waehlen(schl) {
+      const [id, w] = schl.split(':');
+      if (schl === schluessel() || !await weiter()) return;
+      if (id !== gewaehlt) buchungen = null;
+      gewaehlt = id;
+      if (w) buchWache = w;
       inspektor();
+      markieren();
     }
     mac.tastatur(tabelle, waehlen);
     const schliessen = async () => { if (await weiter()) { gewaehlt = null; zeichnen(); } };
@@ -284,7 +294,7 @@ BK.modul('lager', {
           buchen.textContent = k === 'zu' ? 'Zugang buchen' : 'Entnahme buchen';
           vfZeile.hidden = k !== 'zu'; setzen(anzahl);
         } }, t)));
-      const wachWahl = wahl === 'alle' && seine.length > 1 ? el('select.tf.auto', { 'aria-label': 'Wache', onchange: e => { buchWache = e.target.value; setzen(anzahl); } },
+      const wachWahl = wahl === 'alle' && seine.length > 1 ? el('select.tf.auto', { 'aria-label': 'Wache', onchange: e => { buchWache = e.target.value; setzen(anzahl); markieren(); } },
         ...seine.map(w => el('option', { value: w.id, selected: w.id === buchWache }, w.name))) : null;
 
       const zaehlenKnopf = el('button.pbtn', { type: 'button', onclick: e => mitStatus(e.currentTarget, async () => {
@@ -304,7 +314,8 @@ BK.modul('lager', {
           el('span.lg-kpi-klein', x.warnen && z.mindest != null ? `Mindestens ${z.mindest}` : 'Keine Warnung'),
           z.verfall ? el('span', { class: 'lg-kpi-klein' + (f === 'ab' ? ' lg-vf-ab' : f === 'bald' ? ' lg-vf-bald' : '') }, `${f === 'ab' ? 'Abgelaufen' : 'Verfällt'} ${BK.datum(datumAus(z.verfall), false)}`) : null);
       };
-      const reihenfolge = wahl === 'alle' ? seine : [...seine.filter(w => w.id === wahl), ...seine.filter(w => w.id !== wahl)];
+      const vorne = wahl === 'alle' ? buchWache : wahl;
+      const reihenfolge = [...seine.filter(w => w.id === vorne), ...seine.filter(w => w.id !== vorne)];
       const verlauf = el('div.tl.lg-verlauf', el('p.lg-leer', 'Lädt …'));
 
       insp.append(mac.zuKnopf(schliessen),

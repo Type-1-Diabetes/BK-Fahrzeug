@@ -7,7 +7,7 @@ table.tab td.lg-min { color: var(--label2); }
 table.tab.lg-tab tbody tr.sel td { background: var(--navy2); color: #fff; }
 table.tab.lg-tab tbody tr.sel .lg-ok { color: inherit; }
 /* Lange Artikelnamen umbrechen statt die Tabelle zu verbreitern */
-table.tab.lg-tab td:nth-child(3) { white-space: normal; overflow-wrap: anywhere; max-width: 200px; }
+table.tab.lg-tab td:nth-child(3) { white-space: normal; overflow-wrap: break-word; max-width: 200px; }
 table.tab.lg-tab td.lg-name { white-space: normal; overflow-wrap: anywhere; min-width: 160px; max-width: 340px; padding-top: 6px; padding-bottom: 6px; }
 
 /* Gruppen: Kopf in Seitenfarbe mit Abstand, Zeilen ohne Streifen (wie gruppierte Listen) */
@@ -18,6 +18,17 @@ table.tab.lg-tab td.lg-name { white-space: normal; overflow-wrap: anywhere; min-
 .lg-tab tr.lg-kopf b { font-weight: 600; overflow-wrap: anywhere; }
 .lg-tab tr.lg-kopf span { margin-left: 8px; color: var(--label2); white-space: nowrap; }
 table.tab.lg-tab tbody tr:nth-child(even):not(.sel) td { background: none; }
+
+/* „Alle“: je Wache ein eigener Block. Wachen-Kopf groß und getönt, bleibt beim Scrollen stehen; Lagerort-Köpfe scrollen darunter mit */
+.lg-tab tbody.lg-wache tr.lg-wkopf th { position: sticky; top: 28px; z-index: 1; padding: 12px 10px; text-align: left;
+  background: color-mix(in srgb, var(--tint) 9%, var(--bg2)); color: var(--label); font-size: 17px; font-weight: 400; white-space: normal;
+  border-top: 1px solid color-mix(in srgb, var(--tint) 28%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--tint) 28%, transparent); }
+.lg-tab tbody.lg-wache:not(:first-of-type) { border-top: 24px solid transparent; }
+.lg-tab tr.lg-wkopf b { font-weight: 700; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.lg-tab tr.lg-wkopf span { margin-left: 10px; font-size: 14px; color: var(--label2); white-space: nowrap; }
+.lg-tab.lg-alle tbody.lg-teil tr.lg-kopf th { position: static; }
+.lg-tab tbody.lg-wache + tbody.lg-teil tr.lg-kopf th { border-top: 0; }
+table.tab td.mleer.lg-wleer { padding: 14px 10px; text-align: left; }
 
 /* Inspektor */
 .lg-kpis { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
@@ -61,6 +72,8 @@ table.tab.lg-tab tbody tr:nth-child(even):not(.sel) td { background: none; }
 /* Handy: Zahlen mit Wort davor, Gruppenkopf als Zwischenzeile */
 @media (max-width: 600px) {
   .huelle-mac table.lg-tab tbody tr.lg-kopf { display: block; padding: 0; border: 0; }
+  .huelle-mac table.lg-tab tbody tr.lg-wkopf { display: block; padding: 0; border: 0; }
+  .huelle-mac table.lg-tab tbody.lg-wache tr.lg-wkopf th { display: block; top: 0; height: auto; padding: 14px; padding-left: max(14px, env(safe-area-inset-left)); font-size: 20px; }
   .huelle-mac table.lg-tab tbody.lg-teil tr.lg-kopf th { display: block; top: 0; height: auto; padding: 14px 14px 6px; padding-left: max(14px, env(safe-area-inset-left)); }
   .huelle-mac table.lg-tab td[data-l]::before { content: attr(data-l) " "; color: var(--label2); font-weight: 400; }
   .huelle-mac table.lg-tab td.lg-name { min-width: 50%; padding: 0; }
