@@ -426,11 +426,12 @@ BK.modul('lager', {
         markieren(-1);
         platz();
       };
-      // Unter dem Feld, oben wenn unten kein Platz (wie js/auswahl.js)
+      // Unter dem Feld, oben wenn unten kein Platz (wie js/auswahl.js). Sichtbarer Bereich ohne Bildschirmtastatur.
       const platz = () => {
-        const r = input.getBoundingClientRect(), b = offen.box;
+        const r = input.getBoundingClientRect(), b = offen.box, vv = window.visualViewport;
+        const vOben = vv ? vv.offsetTop : 0, vUnten = vv ? vv.offsetTop + vv.height : innerHeight;
         b.style.width = Math.max(r.width, 200) + 'px';
-        const hoehe = Math.min(b.scrollHeight, 280), unten = innerHeight - r.bottom - 12, oben = r.top - 12;
+        const hoehe = Math.min(b.scrollHeight, 280), unten = vUnten - r.bottom - 12, oben = r.top - vOben - 12;
         const nachOben = unten < hoehe && oben > unten;
         b.style.maxHeight = Math.max(100, Math.min(280, nachOben ? oben : unten)) + 'px';
         b.style.left = Math.max(8, Math.min(r.left, innerWidth - b.offsetWidth - 8)) + 'px';
@@ -450,15 +451,21 @@ BK.modul('lager', {
         else if (e.key === 'Tab') vorschlagZu();
       });
     }
-    // Beim Scrollen mitwandern, beim Ändern der Fenstergröße schließen
+    // Beim Scrollen, Fenstergröße und Tastatur (visualViewport) mitwandern, schließen wenn das Feld weg ist
     const zuBeiScroll = e => {
-      if (!offen || offen.box.contains(e.target)) return;
+      if (!offen || (e && offen.box.contains(e.target))) return;
       const r = offen.input.getBoundingClientRect();
       if (r.bottom < 0 || r.top > innerHeight) vorschlagZu(); else offen.platz();
     };
+    const vv = window.visualViewport, neuLegen = () => zuBeiScroll();
     addEventListener('scroll', zuBeiScroll, true);
-    addEventListener('resize', vorschlagZu);
-    this.aus = () => { removeEventListener('scroll', zuBeiScroll, true); removeEventListener('resize', vorschlagZu); };
+    addEventListener('resize', neuLegen);
+    vv?.addEventListener('resize', neuLegen);
+    vv?.addEventListener('scroll', neuLegen);
+    this.aus = () => {
+      removeEventListener('scroll', zuBeiScroll, true); removeEventListener('resize', neuLegen);
+      vv?.removeEventListener('resize', neuLegen); vv?.removeEventListener('scroll', neuLegen);
+    };
     api.vorlageArtikel().then(l => { vorschlaege = l.map(p => p.artikel); }).catch(() => { /* nur Vorschläge */ });
 
     BK.beiNeu(async () => { if (!geaendert) { buchungen = null; await laden(); } });
