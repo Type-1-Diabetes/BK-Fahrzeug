@@ -74,7 +74,7 @@ select.field { appearance: none; min-height: 36px; }
 .btn:disabled { opacity: .5; }
 .btn.sec { background: var(--fill); color: var(--tint); }
 .lnk { color: var(--tint); min-height: 44px; }
-.pbtn { height: 26px; padding: 0 12px; border-radius: 6px; background: var(--bg2); box-shadow: 0 0 0 .5px var(--sep), 0 .5px 1px rgba(0,0,0,.12); font-size: 13px; white-space: nowrap; }
+.pbtn { height: 26px; padding: 0 12px; border-radius: 6px; background: var(--bg2); color: var(--label); box-shadow: 0 0 0 .5px var(--sep), 0 .5px 1px rgba(0,0,0,.12); font-size: 13px; white-space: nowrap; }
 .pbtn:active { filter: brightness(.9); }
 .pbtn.def { background: var(--navy2); color: #fff; box-shadow: none; }
 .pbtn.rot { color: var(--bad-ink); }
@@ -614,6 +614,15 @@ button.veh:active { background: var(--fill); }
 .blatt-klein .btn { width: 100%; }
 .blatt-klein #pwaGuide { align-self: stretch; text-align: left; }
 .es-app-text { margin: 0 0 12px; color: var(--label2); }
+/* KTW wählen vor einer neuen Meldung (mac.js neuFuer) */
+.ktw-wahl-titel { font-size: 20px; padding: 4px 40px 0 0; }
+.ktw-wahl-text { color: var(--label2); margin: 4px 0 12px; }
+.ktw-zeile { gap: 12px; }
+.ktw-zeile > svg { color: var(--label3); flex: none; }
+.ktw-suche { display: block; width: 100%; height: 36px; margin-bottom: 12px; padding: 0 12px; border-radius: 10px; font-size: 15px; }
+.blatt .row.vorschlag { background: color-mix(in srgb, var(--brand) 10%, var(--bg2)); }
+.ktw-keiner { text-align: center; padding: 12px 0; color: var(--label2); }
+@media (pointer: coarse) { .ktw-suche { height: 44px; font-size: 16px; } }
 
 /* Touch-Ebene für das MPGler-Portal auf iPad/Android-Tablets.
    Greift nur bei Fingerbedienung (pointer: coarse), am Mac mit Maus bleibt alles wie oben. */
@@ -680,6 +689,10 @@ button.veh:active { background: var(--fill); }
   .huelle-mac .mside { position: fixed; z-index: 60; inset: 0 auto 0 0; padding-top: max(14px, env(safe-area-inset-top));
     transform: translateX(-100%); transition: transform .25s cubic-bezier(.2,.8,.2,1); box-shadow: none; }
   .huelle-mac.seite-offen .mside { transform: none; box-shadow: 0 0 40px rgba(0,0,0,.25); }
+  /* Ausgeklappte Seitenleiste: Bereichstitel, Name und Logo-Text wieder zeigen (schmale Leiste blendet sie aus) */
+  .huelle-mac .mside h6 { font-size: 12px; margin-top: 16px; }
+  .huelle-mac .mlogo { font-size: 14px; }
+  .huelle-mac .who div { font-size: 12px; }
   .huelle-mac.seite-offen .seite-abdeckung { display: block; position: fixed; inset: 0; z-index: 59; background: rgba(0,0,0,.25); }
   .huelle-mac .mbody:has(> .vlist) { flex-direction: column; }
   .huelle-mac .mbody > .vlist { width: auto; flex: 1; border: 0; }

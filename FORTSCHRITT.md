@@ -665,3 +665,19 @@ Erledigt aus der alten Liste: Migrationen 007 und 010 sind eingespielt, „Neues
 - Filter/Suche ohne Treffer in einer Wache: Zeile „Nichts gefunden.“ o. Ä. unter ihrem Kopf.
 - Kategorie-Spalte bricht nicht mehr mitten im Wort um („Beatmun g“).
 - Geprüft mit nachgebildeten Antworten: Handy 412×900, iPad 820×1180 und 1180×820, Mac 1280×800, hell und dunkel. Offen: Am Handy bleibt der Wachen-Kopf beim Scrollen nicht stehen (Tabelle ist dort Blocklayout, wie bei den Lagerort-Köpfen).
+
+## Tablets am Handy: Knöpfe lesbar, Dialoge passen (2026-12-07)
+- Knöpfe in Tabellenkarten (Bearbeiten, Entkoppeln, Neuer Code) waren am Handy grau, weil sie die graue Zellfarbe erbten. `.pbtn` hat jetzt eigene Textfarbe (`komponenten.css`), Rot/Blau bleiben.
+- Ungerader letzter Knopf einer Karte nimmt die ganze Zeile.
+- Dialoge der Tablets-Seite (Neues Tablet, Bearbeiten, Code) ragten am Handy über den Rand. Overlay-Spalte begrenzt, Knöpfe brechen um und füllen die Zeile, „KTW ausblenden“ in eigener Zeile darunter, Overlay scrollt bei wenig Höhe.
+- Geprüft mit nachgebildeten Antworten: Handy 412×900 hell/dunkel, iPad 820×1180, Mac 1280×800 hell/dunkel. Mac/iPad unverändert.
+
+## Neue Meldung: KTW im Blatt wählen, Bereichstitel am Handy (2026-12-07)
+- Mängelmeldungen, Materialanforderungen, Unfallberichte: „+ Neu“ ist ein Knopf und öffnet das Blatt „Welcher KTW?“ (wie KFZ Überprüfungen), danach das Formular. Vorher Auswahlliste (`mac.js` `neuFuer`). Gilt auf allen Geräten.
+- Ausgeklappte Seitenleiste (Handy, iPad hochkant): Bereichstitel (Fahrzeuge, Meldungen, Überprüfungen, Verwaltung), Logo-Text und Name unten sind wieder zu sehen. Die schmale Leiste (≤ 760 px) hatte sie ausgeblendet.
+- Geprüft mit nachgebildeten Antworten: Handy 412×900 hell/dunkel (alle drei Module), iPad 820×1180 und 1180×820, Mac 1280×800.
+
+## Suche im Fenster „Welcher KTW?“ (2026-12-07, bk-v101)
+- Beide KTW-Fenster (neue Meldung, KFZ Überprüfung) haben oben ein Suchfeld (KTW, Kennzeichen oder Wache). Die Liste filtert beim Tippen, der oberste Treffer ist farbig als Vorschlag markiert, Enter öffnet ihn. Kein Treffer: „Kein KTW gefunden.“ (`mac.js` `ktwSuche`).
+- Am Mac steht der Cursor gleich im Suchfeld, am Handy/iPad nicht (sonst springt die Tastatur auf).
+- Geprüft mit nachgebildeten Antworten: Handy 412×900 hell/dunkel, iPad 1180×820, Mac 1280×800 hell/dunkel.

@@ -47,14 +47,52 @@
       catch (e) { alertDialog('Nicht gelöscht', e.message); return false; }
     }) }, 'Löschen'),
 
-    // Werkzeugleiste: neue Mängelmeldung / Materialanforderung für ein gewähltes KTW (Formular als Blatt)
+    // Suche im Blatt „Welcher KTW?“: filtert die Zeilen, oberster Treffer ist der Vorschlag (Enter öffnet ihn)
+    ktwSuche(zeilen) {
+      const { el } = BK;
+      const keiner = el('p.foot.ktw-keiner', { hidden: true }, 'Kein KTW gefunden.');
+      const feld = el('input.search.ktw-suche', { type: 'search', placeholder: 'KTW, Kennzeichen oder Wache', 'aria-label': 'KTW suchen', autocomplete: 'off', maxlength: 40 });
+      const filtern = () => {
+        const q = feld.value.trim().toLowerCase();
+        let erster = null;
+        for (const z of zeilen) {
+          const treffer = !q || z.textContent.toLowerCase().includes(q);
+          z.hidden = !treffer;
+          z.classList.remove('vorschlag');
+          if (treffer && !erster) erster = z;
+        }
+        if (q && erster) erster.classList.add('vorschlag');
+        keiner.hidden = !!erster;
+        return erster;
+      };
+      feld.addEventListener('input', filtern);
+      feld.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const z = filtern(); if (z) z.click(); } });
+      return { feld, keiner };
+    },
+
+    // Werkzeugleiste: neue Mängelmeldung / Materialanforderung / Unfallbericht. KTW im Blatt wählen (wie KFZ Überprüfungen), dann Formular
     neuFuer(modul, text, fahrzeuge, fertig) {
-      const s = BK.el('select.tf.auto.neu-fuer', { 'aria-label': text + ' für KTW', title: text + ' für ein KTW anlegen', onchange: async () => {
-        const id = s.value; s.value = '';
-        if (!id) return;
-        try { BK.blatt(modul, await BK.api.fahrzeug(id), fertig); } catch (e) { alertDialog('Hat nicht geklappt', e.message); }
-      } }, BK.el('option', { value: '' }, '+ Neu'), ...fahrzeuge.map(f => BK.el('option', { value: f.id }, f.name)));
-      return s;
+      const { el, icon } = BK;
+      const oeffnen = async f => {
+        try { BK.blatt(modul, await BK.api.fahrzeug(f.id), fertig); } catch (e) { alertDialog('Hat nicht geklappt', e.message); }
+      };
+      const waehlen = () => {
+        const zu = el('button.blatt-zu', { type: 'button', 'aria-label': 'Schließen', title: 'Schließen (Esc)' }, icon('x'));
+        const zeilen = fahrzeuge.map(f => el('button.row.ktw-zeile', { type: 'button', onclick: () => { weg(); oeffnen(f); } },
+          el('div.t', el('b', f.name), el('span', [f.kennzeichen, f.wache && f.wache.name].filter(Boolean).join(' · '))), icon('chevR')));
+        const suche = BK.mac.ktwSuche(zeilen);
+        const overlay = el('div.blatt-overlay', el('div.blatt.blatt-klein', { role: 'dialog', 'aria-modal': 'true', 'aria-label': text }, zu,
+          el('h2.ktw-wahl-titel', 'Welcher KTW?'), el('p.ktw-wahl-text', text),
+          ...(zeilen.length ? [suche.feld, el('div.list', zeilen), suche.keiner] : [el('p.foot', 'Noch kein KTW angelegt.')])));
+        const weg = () => { document.removeEventListener('keydown', esc, true); overlay.classList.add('weg'); setTimeout(() => overlay.remove(), 150); };
+        const esc = e => { if (e.key === 'Escape') { e.stopPropagation(); weg(); } };
+        zu.onclick = weg;
+        overlay.addEventListener('mousedown', e => { if (e.target === overlay) weg(); });
+        document.addEventListener('keydown', esc, true);
+        document.body.append(overlay);
+        (matchMedia('(pointer: fine)').matches && zeilen.length ? suche.feld : zu).focus();
+      };
+      return el('button.pbtn.def.neu-fuer', { type: 'button', title: text + ' für ein KTW anlegen', onclick: waehlen }, icon('plus'), 'Neu');
     },
 
     // Rechte Seitenansicht schließen: Knopf oben rechts und Esc. Enter speichert.

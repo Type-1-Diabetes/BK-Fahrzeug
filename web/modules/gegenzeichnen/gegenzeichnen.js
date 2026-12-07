@@ -38,16 +38,17 @@ BK.modul('gegenzeichnen', {
           el('div.t', el('b', f.name), el('span', [f.kennzeichen, f.wache && f.wache.name].filter(Boolean).join(' · '))),
           el('span', { class: 'pill ' + klasse }, text), icon('chevR'));
       });
+      const suche = mac.ktwSuche(zeilen);
       const overlay = el('div.blatt-overlay', el('div.blatt.blatt-klein', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Überprüfung beginnen' }, zu,
         el('h2.gz-wahl-titel', 'Welcher KTW?'),
-        zeilen.length ? el('div.list', zeilen) : el('p.foot', 'Kein KTW mit Checkliste.')));
+        ...(zeilen.length ? [suche.feld, el('div.list', zeilen), suche.keiner] : [el('p.foot', 'Kein KTW mit Checkliste.')])));
       const weg = () => { document.removeEventListener('keydown', esc, true); overlay.classList.add('weg'); setTimeout(() => overlay.remove(), 150); };
       const esc = e => { if (e.key === 'Escape') { e.stopPropagation(); weg(); } };
       zu.onclick = weg;
       overlay.addEventListener('mousedown', e => { if (e.target === overlay) weg(); });
       document.addEventListener('keydown', esc, true);
       document.body.append(overlay);
-      zu.focus();
+      (matchMedia('(pointer: fine)').matches && zeilen.length ? suche.feld : zu).focus();
     }
     const neu = root.querySelector('[data-neu]');
     neu.prepend(icon('plus'));
