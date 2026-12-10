@@ -139,7 +139,7 @@ Die App soll leicht erweiterbar sein. Neue Funktionen sollen sich hinzufügen od
 - Gemeinsame Teile liegen an einer Stelle: Design (CSS-Variablen), Bausteine (Knöpfe, Listen, Formularfelder), `api.js` für den Datenzugriff.
 - Ideen für spätere Module: Gerätewartung (Prüffristen), Verfallsdaten, Fahrzeugübergabe, Statistik.
 - Für später vorgemerkt (Okt. 2026):
-  - **Materiallager:** umgesetzt (Dez. 2026, Migration 042, Modul `lager`): eine Artikelliste für alle Wachen, Bestand, Mindestbestand (je Artikel abschaltbar) und Verfall je Wache, Gruppen nach Lagerort, Buchen mit Verlauf. Beim „Ausgegeben“ fragt die App, ob vom Lager abgezogen wird.
+  - **Materiallager:** umgesetzt (Dez. 2026, Migration 042, Modul `lager`): eine Artikelliste für alle Wachen, Bestand, Mindestbestand (je Artikel abschaltbar) und Verfall je Wache, Gruppen nach Lagerort, Buchen mit Verlauf. Beim „Ausgegeben“ fragt die App, ob vom Lager abgezogen wird. Preis je Einheit (brutto), Inventurliste zum Stichtag als CSV/PDF, Artikel ausblenden statt löschen (Migration 045).
   - **Erinnerung bei Fristen:** TÜV, STK/MTK und Überprüfung überfällig oder in 30 Tagen fällig, per Push an MPGler (täglicher Job, in Supabase `pg_cron`, später Job-Liste auf dem Webserver).
   - **Ablaufdaten-Übersicht (Mac):** alles mit Ablaufdatum aus den letzten Überprüfungen, sortiert nach Datum, mit Filter nach KTW.
 

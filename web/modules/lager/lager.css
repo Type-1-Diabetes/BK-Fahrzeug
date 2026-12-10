@@ -63,6 +63,15 @@ table.tab td.mleer.lg-wleer { padding: 14px 10px; text-align: left; }
 .lg-abschnitt { margin-top: 14px; }
 .insp .kv:has(.lg-paar) { grid-template-columns: 96px minmax(0, 1fr); }
 
+/* Preis je Einheit, Wert, Inventurliste */
+.lg-preiszeile { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.lg-preiszeile .tf.lg-preis { width: 96px; flex: 0 0 auto; text-align: right; font-variant-numeric: tabular-nums; }
+table.tab td.lg-wert { font-variant-numeric: tabular-nums; }
+.insp .kv.lg-inv { grid-template-columns: 96px minmax(0, 1fr); margin-top: 14px; }
+.insp .lg-inv .tf { max-width: 100%; }
+.insp .lg-inv-info { margin: 14px 0 0; }
+.insp .lg-kpis + .lg-warn { margin-top: 8px; }
+
 /* Vorschläge unter Artikel, Kategorie, Lagerort (Stil von js/auswahl.js) */
 .lg-vorschlag .auswahl-option { padding: 0 12px; }
 .lg-vorschlag .auswahl-option span { padding: 4px 0; overflow-wrap: anywhere; }

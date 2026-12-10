@@ -211,12 +211,15 @@
 
     // Lager (Migration 042) ---------------------------------------------
     // bestand: eine Zeile je Wache, die diese Person sehen darf (RLS)
-    lagerArtikel: () => lesen('lager_artikel', 'select=id,name,kategorie,einheit,inhalt,lagerort,warnen,bestand:lager_bestand(wache_id,bestand,mindest,verfall)&order=name'),
+    lagerArtikel: () => lesen('lager_artikel', 'ausgeblendet_am=is.null&select=id,name,kategorie,einheit,inhalt,lagerort,warnen,preis,bestand:lager_bestand(wache_id,bestand,mindest,verfall)&order=name'),
     lagerBuchungen: artikelId => lesen('lager_buchungen', `artikel_id=eq.${artikelId}&select=id,wache_id,art,menge,notiz,wer_name,am&order=am.desc&limit=30`),
     // wachen: [{ wache, mindest, verfall, bestand }] (bestand nur beim Anlegen)
     lagerArtikelSpeichern: (id, a, wachen) => rpc('lager_artikel_speichern', { p_id: id || null, p_name: a.name, p_kategorie: a.kategorie, p_einheit: a.einheit,
-      p_inhalt: a.inhalt || null, p_lagerort: a.lagerort || null, p_warnen: !!a.warnen, p_wachen: wachen }),
-    lagerArtikelLoeschen: id => rpc('lager_artikel_loeschen', { p_id: id }),
+      p_inhalt: a.inhalt || null, p_lagerort: a.lagerort || null, p_warnen: !!a.warnen, p_wachen: wachen, p_preis: a.preis ?? null }),
+    // Ausblenden statt löschen, Buchungen bleiben (Migration 045)
+    lagerArtikelAusblenden: id => rpc('lager_artikel_ausblenden', { p_id: id }),
+    // Inventurliste: Bestand je Artikel und Wache am Ende des Stichtags (JJJJ-MM-TT)
+    lagerInventur: stichtag => mitLogin('/rest/v1/rpc/lager_inventur', { method: 'POST', body: JSON.stringify({ p_stichtag: stichtag }) }),
     // menge positiv = Zugang, negativ = Entnahme
     lagerBuchen: (artikelId, wacheId, menge, notiz, verfall) => rpc('lager_buchen', { p_artikel: artikelId, p_wache: wacheId, p_menge: menge, p_notiz: notiz || null, p_verfall: verfall || null }),
     lagerZaehlen: (artikelId, wacheId, bestand) => rpc('lager_zaehlen', { p_artikel: artikelId, p_wache: wacheId, p_bestand: bestand }),
