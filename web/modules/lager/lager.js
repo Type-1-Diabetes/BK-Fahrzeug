@@ -11,6 +11,20 @@ BK.modul('lager', {
     let wachen = [], artikel = [], vorschlaege = [], wahl = null, filter = 'alle', gewaehlt = null, geaendert = false, buchungen = null;
     try { gruppeWahl.value = localStorage.getItem('bk_lager_gruppe') || 'ort'; } catch { /* privat */ }
 
+    // Handy: Bedienzeilen beim Runterscrollen ausblenden, beim Hochscrollen sofort zeigen. Kurze Sperre nach jedem Wechsel,
+    // weil die Liste dabei ihre Höhe ändert und der Browser die Scrollposition am Ende nachzieht.
+    const tool = root.querySelector('.tool'), liste = root.querySelector('.tablewrap'), handy = matchMedia('(max-width: 600px)');
+    let zuletzt = 0, sperre = 0;
+    liste.addEventListener('scroll', () => {
+      const y = liste.scrollTop, d = y - zuletzt;
+      zuletzt = y;
+      if (Date.now() < sperre) return;
+      const zu = !handy.matches || document.activeElement === suche ? false : y < 40 || d < -4 ? false : d > 4 ? true : null;
+      if (zu === null || zu === tool.classList.contains('kopf-zu')) return;
+      tool.classList.toggle('kopf-zu', zu);
+      sperre = Date.now() + 250;
+    }, { passive: true });
+
     const weiter = async () => !geaendert || await confirmDialog('Änderungen verwerfen?', 'Die Angaben zum Artikel sind noch nicht gespeichert.', { confirmLabel: 'Verwerfen', rot: true });
     BK.vorVerlassen = weiter;
 

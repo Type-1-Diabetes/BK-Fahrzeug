@@ -720,3 +720,7 @@ Erledigt aus der alten Liste: Migrationen 007 und 010 sind eingespielt, „Neues
 - „Welcher KTW?“ (`mac.js`) und Formular-Blätter (`BK.blatt`, `app.js`): Solange das Blatt offen ist, ist `#app` `inert`. Tab und Shift+Tab bleiben im Blatt (vorher sprang der Fokus in die Seitenleiste). Dialoge, Auswahllisten und Toasts hängen an `body` und bleiben bedienbar.
 - Knöpfe in der Werkzeugleiste (`.pbtn`, Umschalter) am iPad gemessen: quer und hoch 40–44 px hoch, am Mac 24–28 px. Keine Änderung nötig.
 - Geprüft mit nachgebildeten Antworten: Tab/Shift+Tab je 12× im KTW-Blatt, 25× im Formular, Esc und Schließen heben die Sperre auf. Regressionslauf Handy hell/dunkel, iPad hoch/quer, Mac (je 5 Module): keine Fehler, kein Überlauf.
+
+## Lager am Handy: Bedienzeilen blenden beim Scrollen aus (2026-12-14, bk-v106)
+- Bis 600 px Breite: Beim Runterscrollen der Artikelliste verschwinden Ansicht, Export, Wache, Filter und Suche. Titel, Inventur und „+“ bleiben. Beim Hochscrollen (oder oben in der Liste) kommen sie sofort zurück. Nicht, solange das Suchfeld den Fokus hat. Klasse `kopf-zu` (`lager.js`, `lager.css`). Kurze Sperre nach jedem Wechsel, damit es am Listenende nicht flackert.
+- Geprüft mit nachgebildeten Antworten (30 Artikel): Handy 412×900 hell und dunkel (Liste 623 → 839 px hoch), am Ende weiterscrollen ohne Flackern, iPad 820×1180 und Mac 1280×800 unverändert, keine Fehler. Nicht auf echtem Gerät.
