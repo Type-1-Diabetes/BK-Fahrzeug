@@ -32,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: web
           retention-days: 1   # nur Übergabe an Pages; die Seite selbst bleibt online
