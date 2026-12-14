@@ -37,7 +37,7 @@ jobs:
           path: web
           retention-days: 1   # nur Übergabe an Pages; die Seite selbst bleibt online
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
   release:
     needs: pages
