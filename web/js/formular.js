@@ -61,11 +61,19 @@
             value: werte[f.name] || '', oninput: e => { werte[f.name] = e.target.value; } });
       }
       const listeTyp = ['text', 'textarea', 'zahl', 'auswahl', 'datumzeit', undefined].includes(f.typ);
-      return el('div.fblock', { dataset: { feld: f.name } },
+      const fehler = el('div.ffehler', { role: 'alert' });
+      const block = el('div.fblock', { dataset: { feld: f.name } },
         f.label ? el('label.sect', { for: listeTyp ? id : null }, f.label + (f.pflicht ? '' : ' (optional)')) : null,
         listeTyp ? el('div.list', el('div.row', eingabe)) : eingabe,
         f.hinweis ? el('div.foot', f.hinweis) : null,
-        el('div.ffehler', { role: 'alert' }));
+        fehler);
+      // Pflichtfeld: Fehler erst beim Verlassen zeigen, beim Ausbessern sofort weg
+      if (f.pflicht && listeTyp) {
+        const leer = () => !String(werte[f.name] ?? '').trim();
+        eingabe.addEventListener('blur', () => { if (leer() && !(f.wenn && !f.wenn(werte))) fehler.textContent = f.fehlertext || 'Bitte ausfüllen.'; });
+        eingabe.addEventListener('input', () => { if (!leer()) fehler.textContent = ''; });
+      }
+      return block;
     }
 
     // Sichtbarkeit (wenn) neu prüfen und Segmente neu zeichnen

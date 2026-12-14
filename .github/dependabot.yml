@@ -1,0 +1,8 @@
+# Meldet neue Versionen der GitHub Actions (Release, Edge Functions) als Pull Request.
+# Pakete der Edge Functions (npm:…@Version in supabase/functions) erkennt Dependabot nicht: dort selbst prüfen.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

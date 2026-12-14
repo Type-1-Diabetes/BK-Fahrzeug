@@ -42,7 +42,7 @@
     if (art !== 'fehler') t.innerHTML = HAKEN;  // festes Symbol, kein Benutzertext
     t.append(document.createTextNode(String(text)));
     toastBox.append(t);
-    setTimeout(() => { t.classList.add('weg'); setTimeout(() => t.remove(), 250); }, 2600);
+    setTimeout(() => { t.classList.add('weg'); setTimeout(() => t.remove(), 250); }, art === 'fehler' ? 6000 : 4000);
   };
 
   // fn läuft einmal, Doppelklicks zählen nicht. Gibt das Ergebnis von fn zurück.

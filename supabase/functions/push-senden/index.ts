@@ -1,8 +1,8 @@
 // Edge Function: Benachrichtigungen verschicken. Aufgerufen vom Trigger auf public.verlauf (Migration 004).
 // Secrets in Supabase (nie im Repo): VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, PUSH_GEHEIMNIS.
 // Aufbau angelehnt an die Website Schrietz (admin/services/pushService.js).
-import webpush from 'npm:web-push@3.6.7';
-import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
+import * as webpush from 'npm:web-push@4.0.0';  // ab 4.0 nur ESM, kein default-Export
+import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 // Fehlende Secrets nur beim Namen melden, nie mit Wert

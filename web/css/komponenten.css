@@ -21,6 +21,8 @@ button.row:active { background: var(--fill); }
 /* Eingaben */
 .field { display: block; width: 100%; border: 0; background: transparent; font: inherit; color: var(--label); padding: 0; outline: none; }
 .field::placeholder { color: var(--label3); }
+/* Fokus am Feldkasten zeigen (.field selbst hat keinen Rahmen) */
+.list:has(.field:focus-visible) { box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 45%, transparent); }
 textarea.field { min-height: 100px; resize: vertical; line-height: 1.4; }
 select.field { appearance: none; min-height: 36px; }
 .segc { display: flex; background: var(--fill); border-radius: 9px; padding: 2px; }
@@ -182,7 +184,7 @@ table.tab tbody tr.sel td { background: var(--navy2); color: #fff; }
 .code-feld {
   width: 42px; min-width: 0; height: 56px; padding: 0; border-radius: 10px; border: 2px solid transparent; background: var(--bg);
   -webkit-appearance: none; appearance: none; box-sizing: border-box;
-  text-align: center; font: 600 26px/1 var(--font); color: var(--label); font-variant-numeric: tabular-nums; caret-color: var(--tint);
+  text-align: center; font: 600 26px/1 var(--font); color: var(--label); font-variant-numeric: tabular-nums slashed-zero; caret-color: var(--tint);
 }
 /* iOS: eigenes Padding und Schrift-Skalierung schnitten die Ziffern ab. Schmale Handys: Felder teilen sich die Breite */
 @media (max-width: 420px) { .code { gap: 4px; } .code-feld { flex: 1 1 0; width: 0; max-width: 42px; height: 50px; font-size: 22px; } .code i { width: 8px; } }
@@ -797,6 +799,13 @@ button, a, [role="button"], [role="tab"], .tile, .vr, .si { touch-action: manipu
   .huelle-mac .fz-aktionen .pbtn.gross { flex: 1 1 calc(50% - 8px); justify-content: center; }
   .huelle-mac .fz-trenner { display: none; }
   .huelle-mac .tabs { overflow-x: auto; scrollbar-width: none; }
+  /* Weiche Kante zeigt: hier geht es weiter. Nur in Leisten, die seitlich scrollen. */
+  @supports (animation-timeline: scroll()) {
+    .huelle-mac .tool .mseg, .huelle-mac .tabs, .huelle-mac .sl-nav {
+      mask-image: linear-gradient(to right, transparent, #000 var(--kante-l), #000 calc(100% - var(--kante-r)), transparent);
+      animation: kante linear both !important; animation-timeline: scroll(self inline) !important;
+    }
+  }
   .huelle-mac .tabs button { flex: none; }
   .huelle-mac .mbody > .insp { width: 100vw !important; border-left: 0; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
   /* Knöpfe gleich breit und bündig, Hinweis „Nicht gespeichert“ in eigener Zeile */
@@ -885,3 +894,7 @@ button, a, [role="button"], [role="tab"], .tile, .vr, .si { touch-action: manipu
 .schalter:checked { background: var(--ok); }
 .schalter:checked::after { transform: translateX(14px); }
 .schalter:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand) 45%, transparent); outline-offset: 2px; }
+/* Für die weichen Kanten scrollender Leisten (Handy). Läuft mit dem Scrollen, nicht mit der Zeit. */
+@property --kante-l { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --kante-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@keyframes kante { 0% { --kante-l: 0px; --kante-r: 28px; } 15% { --kante-l: 28px; } 85% { --kante-r: 28px; } 100% { --kante-l: 28px; --kante-r: 0px; } }

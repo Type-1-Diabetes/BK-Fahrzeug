@@ -1,7 +1,7 @@
 // Edge Function: täglich aufräumen (pg_cron, Migration 032/033).
 // 1. Unfallberichte älter als 90 Tage löschen. 2. Fotos gelöschter Meldungen aus dem Speicher entfernen.
 // Secret PUSH_GEHEIMNIS wie bei push-senden, nie im Repo.
-import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
+import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 const antwort = (status: number, text: string) => new Response(JSON.stringify({ text }), { status, headers: { 'Content-Type': 'application/json' } });

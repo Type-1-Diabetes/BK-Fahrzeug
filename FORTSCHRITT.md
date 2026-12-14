@@ -697,3 +697,16 @@ Erledigt aus der alten Liste: Migrationen 007 und 010 sind eingespielt, „Neues
 - Migration 045 (`045_lager_preis_inventur.sql`). **Muss in Supabase ausgeführt werden**, sonst schlägt Speichern fehl (neue Signatur von `lager_artikel_speichern`). Lokal gegen Postgres 16 geprüft: Preisgrenzen, fremde Wache, Stichtag in der Zukunft, Ausblenden mit Restbestand, Buchen/Zählen/Ändern danach gesperrt, gleichzeitiges Buchen während Ausblenden (wartet per `for share`, dann „Artikel fehlt“).
 - Geprüft mit nachgebildeten Antworten: Mac 1280×800 hell/dunkel, iPad 1180×820 und 820×1180, Handy 412×900 hell/dunkel; PDF mit 75 Positionen (3 Seiten), Preis-Prüfung, Ausblenden-Dialog. Keine Konsolenfehler.
 - Offen: `VERSION` in `sw.js` noch nicht erhöht (Rückfrage). Gesamtwert steht nicht im Untertitel, weil die Werkzeugleiste am Mac sonst umbricht.
+
+## Design- und Security-Tipps umgesetzt (2026-12-14, bk-v104)
+- Prüfung der 55 Tipps (Recherche für Schrietz) auf BK-Fahrzeug: Projektordner `tipps-pruefung/`. 2FA (S17) und Backup/Restore-Test (S1) bewusst nicht umgesetzt.
+- Fokus: Feldkasten bekommt einen Ring, wenn ein Eingabefeld per Tastatur den Fokus hat (`.list:has(.field:focus-visible)`, `komponenten.css`).
+- Handy: Seitlich scrollende Leisten (`.tool .mseg`, `.tabs`, `.sl-nav`) laufen am Rand weich aus, solange es dort weitergeht (Maske über scroll-getriebene Animation, ohne Unterstützung keine Maske). Läuft auch bei „Bewegung reduzieren“, weil sie nur dem Scrollen folgt.
+- Pflichtfelder (`formular.js`): „Bitte ausfüllen.“ schon beim Verlassen des leeren Felds, verschwindet beim Tippen. Prüfung beim Absenden unverändert.
+- Toasts 4 s, Fehler-Toasts 6 s (vorher 2,6 s), `ui-helpers.js`.
+- Dunkelmodus ohne hellen Blitz beim Start: `dom.js` lädt im `<head>` vor den Styles.
+- Kopplungscode: Null mit Schrägstrich (`slashed-zero`). Nur in Chromium gesehen, auf dem Mac (SF-Schrift) ungeprüft.
+- Edge Functions: `web-push` 4.0.0 (nur ESM, daher `import * as webpush`), `@supabase/supabase-js` 2.120.0. Lokal mit Node geprüft: VAPID + Verschlüsselung (`generateRequestDetails`). Echte Zustellung nicht getestet.
+- `.github/dependabot.yml`: monatliche PRs für GitHub Actions. `npm:`-Pakete der Edge Functions erkennt Dependabot nicht.
+- Geprüft mit nachgebildeten Antworten: Handy 412×900 hell/dunkel, iPad 820×1180 und 1180×820, Mac 1280×800, je 5 Module. Keine Konsolenfehler, kein seitlicher Überlauf. Vorher/Nachher-Bild im Projektordner.
+- Offen: Im Blatt „Welcher KTW?“ springt der Fokus mit Tab auf die Seite dahinter (nicht behoben).
