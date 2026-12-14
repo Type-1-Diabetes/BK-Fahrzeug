@@ -27,6 +27,11 @@ Nach https://github.com/multica-ai/andrej-karpathy-skills (CLAUDE.md). Bei klein
 - Vor der Arbeit `git fetch` und prüfen, dass der Branch auf dem Stand von `origin/main` ist. Sonst fehlen Migrationen und Nummern doppeln sich.
 - **`VERSION` in `web/sw.js`:** Bei jeder Änderung an App-Dateien fragen, ob die Versionsnummer erhöht werden soll. Erst nach Ja ändern. Eine neue Nummer zeigt allen Geräten „Neue Version verfügbar“ (`js/update.js`).
 - Zeilenenden einer Datei beim Bearbeiten beibehalten (App-Dateien meist CRLF). Nach `sed -i` oder Skripten mit `file` prüfen.
+- **Dependabot** (`.github/dependabot.yml`, seit 14.12.2026): öffnet monatlich PRs für die GitHub Actions in den Workflows (Release, Edge Functions). Betrifft nur diese Abläufe, nicht die App. Nicht blind mergen:
+  - Bei neuer Hauptversion (z. B. v1 → v3) die Release-Notes im PR nach „BREAKING“, geänderten Eingaben (`with:`) und Node-Version durchsehen.
+  - Mehrere PRs zusammen in einem eigenen PR umsetzen (Einzel-PRs am selben Workflow geraten in Konflikt). Dependabot schließt seine PRs dann selbst.
+  - Danach Release (`gh workflow run release.yml`) und Edge Functions je einmal laufen lassen und auf Grün prüfen.
+  - Pakete der Edge Functions (`npm:…@Version` in `supabase/functions`) erkennt Dependabot nicht. Gelegentlich mit `npm view <paket> version` vergleichen, bei neuer Hauptversion Änderungen lesen (z. B. web-push 4.0: nur noch `import * as webpush`).
 
 ## Antworten
 - Sehr kurz. Sagen, was geändert wurde oder was ich ändern muss.
