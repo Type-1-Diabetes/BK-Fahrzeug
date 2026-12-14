@@ -93,7 +93,7 @@
     const schliessen = async gesendet => {
       if (!gesendet && BK.vorVerlassen && !(await BK.vorVerlassen())) return;
       BK.vorVerlassen = vorher;
-      blattWeg(overlay); document.removeEventListener('keydown', esc);
+      app.inert = false; blattWeg(overlay); document.removeEventListener('keydown', esc);
       if (module[name].stop) try { module[name].stop(); } catch { /* egal */ }
       if (gesendet && fertig) fertig();
     };
@@ -102,6 +102,7 @@
     if (!gross) overlay.addEventListener('mousedown', e => { if (e.target === overlay) schliessen(false); });
     document.addEventListener('keydown', esc);
     document.body.append(overlay);
+    app.inert = true;  // Tab bleibt im Blatt
     try {
       await laden(name);
       inhalt.innerHTML = await htmlVon(name);  // nur eigene Moduldateien

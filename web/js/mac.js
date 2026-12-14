@@ -84,12 +84,15 @@
         const overlay = el('div.blatt-overlay', el('div.blatt.blatt-klein', { role: 'dialog', 'aria-modal': 'true', 'aria-label': text }, zu,
           el('h2.ktw-wahl-titel', 'Welcher KTW?'), el('p.ktw-wahl-text', text),
           ...(zeilen.length ? [suche.feld, el('div.list', zeilen), suche.keiner] : [el('p.foot', 'Noch kein KTW angelegt.')])));
-        const weg = () => { document.removeEventListener('keydown', esc, true); overlay.classList.add('weg'); setTimeout(() => overlay.remove(), 150); };
+        // Seite dahinter gesperrt, damit Tab im Blatt bleibt
+        const app = document.getElementById('app');
+        const weg = () => { app.inert = false; document.removeEventListener('keydown', esc, true); overlay.classList.add('weg'); setTimeout(() => overlay.remove(), 150); };
         const esc = e => { if (e.key === 'Escape') { e.stopPropagation(); weg(); } };
         zu.onclick = weg;
         overlay.addEventListener('mousedown', e => { if (e.target === overlay) weg(); });
         document.addEventListener('keydown', esc, true);
         document.body.append(overlay);
+        app.inert = true;
         (matchMedia('(pointer: fine)').matches && zeilen.length ? suche.feld : zu).focus();
       };
       return el('button.pbtn.def.neu-fuer', { type: 'button', title: text + ' für ein KTW anlegen', onclick: waehlen }, icon('plus'), 'Neu');

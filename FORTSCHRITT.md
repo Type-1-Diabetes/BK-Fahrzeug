@@ -715,3 +715,8 @@ Erledigt aus der alten Liste: Migrationen 007 und 010 sind eingespielt, „Neues
 - Dependabot-PRs #4–#8 in einem PR zusammengefasst: `actions/checkout` v7, `actions/configure-pages` v6, `actions/upload-pages-artifact` v5, `actions/deploy-pages` v5, `supabase/setup-cli` v3 (installiert die CLI jetzt über npm, Version bleibt fest 2.122.1).
 - Release-Notes geprüft: Breaking Changes betreffen uns nicht (checkout v7 nur `pull_request_target`, Pages-Actions auf Node 24, setup-cli ohne `github-token`).
 - Ablauf für künftige Dependabot-PRs steht in `CLAUDE.md` (Abschnitt Git).
+
+## Fokus bleibt im Blatt, Knöpfe am iPad geprüft (2026-12-14, bk-v105)
+- „Welcher KTW?“ (`mac.js`) und Formular-Blätter (`BK.blatt`, `app.js`): Solange das Blatt offen ist, ist `#app` `inert`. Tab und Shift+Tab bleiben im Blatt (vorher sprang der Fokus in die Seitenleiste). Dialoge, Auswahllisten und Toasts hängen an `body` und bleiben bedienbar.
+- Knöpfe in der Werkzeugleiste (`.pbtn`, Umschalter) am iPad gemessen: quer und hoch 40–44 px hoch, am Mac 24–28 px. Keine Änderung nötig.
+- Geprüft mit nachgebildeten Antworten: Tab/Shift+Tab je 12× im KTW-Blatt, 25× im Formular, Esc und Schließen heben die Sperre auf. Regressionslauf Handy hell/dunkel, iPad hoch/quer, Mac (je 5 Module): keine Fehler, kein Überlauf.
