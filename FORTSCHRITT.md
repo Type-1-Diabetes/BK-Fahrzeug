@@ -724,3 +724,8 @@ Erledigt aus der alten Liste: Migrationen 007 und 010 sind eingespielt, „Neues
 ## Lager am Handy: Bedienzeilen blenden beim Scrollen aus (2026-12-14, bk-v106)
 - Bis 600 px Breite: Beim Runterscrollen der Artikelliste verschwinden Ansicht, Export, Wache, Filter und Suche. Titel, Inventur und „+“ bleiben. Beim Hochscrollen (oder oben in der Liste) kommen sie sofort zurück. Nicht, solange das Suchfeld den Fokus hat. Klasse `kopf-zu` (`lager.js`, `lager.css`). Kurze Sperre nach jedem Wechsel, damit es am Listenende nicht flackert.
 - Geprüft mit nachgebildeten Antworten (30 Artikel): Handy 412×900 hell und dunkel (Liste 623 → 839 px hoch), am Ende weiterscrollen ohne Flackern, iPad 820×1180 und Mac 1280×800 unverändert, keine Fehler. Nicht auf echtem Gerät.
+
+## Handy: Bedienzeilen blenden in weiteren Listen beim Scrollen aus (2026-12-14, bk-v107)
+- Verhalten aus bk-v106 jetzt zentral in `mac.js` (ein Scroll-Listener für alle Mac-Module), CSS in `komponenten.css` (Handy-Block). Eingeschaltet per `data-kopf-scroll` an `.tool` in: Lager, Mängelmeldungen, Materialanforderungen, Unfallberichte, KFZ Überprüfungen, Fahrzeuge. Lager-eigener Code entfernt.
+- Ausgeblendet werden nur die Bedienzeilen (`.mseg`, Suche, `.pbtn`, Auswahl, Export/CSV/PDF). Titelzeile mit Menü und Titel-Knöpfen bleibt. Nicht, solange etwas in der Leiste den Fokus hat (z. B. Suche). Scrollen im Inspektor oder in der Leiste selbst zählt nicht.
+- Geprüft mit nachgebildeten Antworten (je 30 Einträge): alle 6 Module am Handy hell und dunkel (Kopf 165–277 px → 61 px), am Listenende kein Flackern; iPad hoch/quer und Mac unverändert; Vorlage und Tablets bleiben wie sie sind. Keine Fehler, kein Überlauf. Nicht auf echtem Gerät.

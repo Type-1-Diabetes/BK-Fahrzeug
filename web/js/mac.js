@@ -216,4 +216,21 @@
   BK.kreuz = (an, text) => BK.el('span.dr-wahl', BK.el('i', { class: an ? 'an' : null }), text);
   // Linie mit Beschriftung, darauf der Wert
   BK.linie = (label, wert) => BK.el('span.dr-linie', BK.el('span', label), BK.el('b', wert || ''));
+
+  // Handy: Bedienzeilen der Werkzeugleiste (.tool[data-kopf-scroll]) beim Runterscrollen der Liste ausblenden,
+  // beim Hochscrollen sofort zeigen. Kurze Sperre nach jedem Wechsel, weil die Liste dabei ihre Höhe ändert
+  // und der Browser die Scrollposition am Ende nachzieht.
+  const handy = matchMedia('(max-width: 600px)'), zuletzt = new WeakMap();
+  let sperre = 0;
+  document.addEventListener('scroll', e => {
+    const tool = document.querySelector('.huelle-mac .tool[data-kopf-scroll]'), liste = e.target;
+    if (!tool || !(liste instanceof Element) || liste.closest('.tool, .insp') || !tool.parentElement.contains(liste)) return;
+    const y = liste.scrollTop, d = y - (zuletzt.get(liste) || 0);
+    zuletzt.set(liste, y);
+    if (Date.now() < sperre) return;
+    const zu = !handy.matches || tool.contains(document.activeElement) ? false : y < 40 || d < -4 ? false : d > 4 ? true : null;
+    if (zu === null || zu === tool.classList.contains('kopf-zu')) return;
+    tool.classList.toggle('kopf-zu', zu);
+    sperre = Date.now() + 250;
+  }, { capture: true, passive: true });
 })();

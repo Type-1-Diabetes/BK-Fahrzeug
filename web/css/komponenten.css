@@ -782,6 +782,9 @@ button, a, [role="button"], [role="tab"], .tile, .vr, .si { touch-action: manipu
   .huelle-mac .tool h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .huelle-mac .tool .search { order: 6; flex: 1 1 100%; width: auto; max-width: none; height: 40px; font-size: 16px; }
   .huelle-mac .tool select.tf, .huelle-mac .tool .auswahl-knopf { order: 4; }
+  /* Beim Runterscrollen nur die Titelzeile (Klasse setzt mac.js) */
+  .huelle-mac .tool.kopf-zu > :is(.mseg, .search, .pbtn, select, .auswahl-knopf, [data-export], [data-csv], [data-pdf]) { display: none; }
+  .huelle-mac .tool.kopf-zu:has(> *)::after { display: none; }
   /* Tabellen als Karten: Status und Titel oben, der Rest klein darunter */
   .huelle-mac table.tab thead { display: none; }
   .huelle-mac table.tab, .huelle-mac table.tab tbody { display: block; }

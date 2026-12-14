@@ -91,8 +91,3 @@ table.tab td.lg-wert { font-variant-numeric: tabular-nums; }
   .huelle-mac table.lg-tab td.lg-name { max-width: none; }
   .huelle-mac table.lg-tab tbody tr.sel td::before { color: inherit; }
 }
-/* Handy: beim Runterscrollen nur Titelzeile zeigen (Klasse setzt lager.js) */
-@media (max-width: 600px) {
-  .huelle-mac .tool.kopf-zu > :not(div:has(h1), [data-inventur], [data-neu]) { display: none; }
-  .huelle-mac .tool.kopf-zu:has(> *)::after { display: none; }
-}
