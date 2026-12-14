@@ -25,7 +25,7 @@ jobs:
       FUNKTIONEN: ${{ inputs.funktionen }}
     steps:
       - uses: actions/checkout@v5
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3
         with:
           version: 2.122.1  # feste Version: „latest“ scheitert am GitHub-Abfragelimit
       - name: Hochladen (JWT-Prüfung aus, die Funktionen prüfen PUSH_GEHEIMNIS selbst)
