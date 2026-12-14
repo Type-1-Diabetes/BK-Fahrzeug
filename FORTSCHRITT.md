@@ -710,3 +710,8 @@ Erledigt aus der alten Liste: Migrationen 007 und 010 sind eingespielt, „Neues
 - `.github/dependabot.yml`: monatliche PRs für GitHub Actions. `npm:`-Pakete der Edge Functions erkennt Dependabot nicht.
 - Geprüft mit nachgebildeten Antworten: Handy 412×900 hell/dunkel, iPad 820×1180 und 1180×820, Mac 1280×800, je 5 Module. Keine Konsolenfehler, kein seitlicher Überlauf. Vorher/Nachher-Bild im Projektordner.
 - Offen: Im Blatt „Welcher KTW?“ springt der Fokus mit Tab auf die Seite dahinter (nicht behoben).
+
+## GitHub Actions auf neue Hauptversionen (2026-12-14)
+- Dependabot-PRs #4–#8 in einem PR zusammengefasst: `actions/checkout` v7, `actions/configure-pages` v6, `actions/upload-pages-artifact` v5, `actions/deploy-pages` v5, `supabase/setup-cli` v3 (installiert die CLI jetzt über npm, Version bleibt fest 2.122.1).
+- Release-Notes geprüft: Breaking Changes betreffen uns nicht (checkout v7 nur `pull_request_target`, Pages-Actions auf Node 24, setup-cli ohne `github-token`).
+- Ablauf für künftige Dependabot-PRs steht in `CLAUDE.md` (Abschnitt Git).
