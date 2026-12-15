@@ -45,7 +45,7 @@
     if (!ziel) { logo.animate({ opacity: 0, transform: 'scale(.9)' }, { duration: 400, easing: kurve, fill: 'forwards' }); return; }
     const r = ziel.getBoundingClientRect();
     ziel.style.visibility = 'hidden';
-    const dx = r.left + r.width / 2 - (von.left + von.width / 2), dy = r.top + r.height / 2 - (von.top + von.height / 2);
+    const z = BK.zoom(), dx = (r.left + r.width / 2 - (von.left + von.width / 2)) / z, dy = (r.top + r.height / 2 - (von.top + von.height / 2)) / z;
     logo.animate({ transform: `translate(${dx}px, ${dy}px) scale(${r.width / von.width})` }, { duration: 720, easing: kurve, fill: 'forwards' });
   }
   // Überspringen: kurz ausblenden

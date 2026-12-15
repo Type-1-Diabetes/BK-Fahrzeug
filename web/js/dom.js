@@ -8,6 +8,8 @@
   }
   // Hell ist Standard. Dunkel nur auf Wunsch (Einstellungen, Login, Tablet), gilt pro Gerät.
   try { if (localStorage.getItem('bk_theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch { /* privat */ }
+  // Vergrößerung auf großen Monitoren (komponenten.css, --z). Bildschirm-Pixel / zoom = CSS-Pixel für style-Werte.
+  window.BK.zoom = () => parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
   // Hell/Dunkel umschalten, ohne dass jede Farbe einzeln überblendet
   window.BK.themeSetzen = dunkel => {
     const h = document.documentElement;
@@ -31,7 +33,7 @@
     const b = e.target.closest('.segc button, .mseg button');
     const alt = b && !b.classList.contains('on') && e.detail && b.parentElement.querySelector(':scope > .on');
     if (!alt || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const von = alt.getBoundingClientRect(), name = b.parentElement.getAttribute('aria-label');
+    const z = BK.zoom(), von = alt.getBoundingClientRect(), name = b.parentElement.getAttribute('aria-label');
     requestAnimationFrame(() => {  // nach dem Neuzeichnen: gleichnamige Gruppe, die am nächsten am alten Platz liegt
       const abstand = g => Math.abs(g.getBoundingClientRect().top - von.top);
       const gruppe = [...document.querySelectorAll('.segc, .mseg')].filter(g => g.getAttribute('aria-label') === name)
@@ -40,7 +42,7 @@
       if (!neu) return;
       const nach = neu.getBoundingClientRect();
       try {
-        neu.animate({ transform: [`translateX(${von.left - nach.left}px) scaleX(${von.width / nach.width})`, 'none'] },
+        neu.animate({ transform: [`translateX(${(von.left - nach.left) / z}px) scaleX(${von.width / nach.width})`, 'none'] },
           { duration: 220, easing: 'cubic-bezier(0.25, 1, 0.5, 1)', pseudoElement: '::before' });
       } catch { /* alter Browser: springt wie bisher */ }
     });

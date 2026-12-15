@@ -67,7 +67,8 @@
     bild.classList.add('alt-bild');
     bild.setAttribute('aria-hidden', 'true');
     bild.inert = true;
-    bild.style.cssText = `top:${r.top}px;left:${r.left}px;width:${r.width}px;height:${r.height}px`;
+    const z = BK.zoom();
+    bild.style.cssText = `top:${r.top / z}px;left:${r.left / z}px;width:${r.width / z}px;height:${r.height / z}px`;
     bild.classList.remove('wechselt', 'geoeffnet', 'ein', 'von-rechts', 'von-links', 'von-oben', 'von-unten');
     ziel.after(bild);  // gleiche Eltern, damit die Hüllen-Regeln (.huelle-mac …) weiter greifen
     // Scroll-Stand übernehmen, sonst springt das Standbild nach oben
@@ -462,13 +463,14 @@
       griff.addEventListener('pointerdown', e => {
         if (e.button > 0) return;
         e.preventDefault();
-        const x0 = e.clientX, w0 = insp.getBoundingClientRect().width, max = insp.parentElement.getBoundingClientRect().width * .7;
+        const z = BK.zoom();
+        const x0 = e.clientX, w0 = insp.getBoundingClientRect().width / z, max = insp.parentElement.getBoundingClientRect().width / z * .7;
         document.body.classList.add('am-breite');
-        const bewegen = ev => { insp.style.width = Math.round(Math.max(280, Math.min(max, w0 + x0 - ev.clientX))) + 'px'; };
+        const bewegen = ev => { insp.style.width = Math.round(Math.max(280, Math.min(max, w0 + (x0 - ev.clientX) / z))) + 'px'; };
         const ende = () => {
           window.removeEventListener('pointermove', bewegen); window.removeEventListener('pointerup', ende); window.removeEventListener('pointercancel', ende);
           document.body.classList.remove('am-breite');
-          try { localStorage.setItem(schluessel, String(Math.round(insp.getBoundingClientRect().width))); } catch { /* privat */ }
+          try { localStorage.setItem(schluessel, String(Math.round(insp.getBoundingClientRect().width / z))); } catch { /* privat */ }
         };
         window.addEventListener('pointermove', bewegen); window.addEventListener('pointerup', ende); window.addEventListener('pointercancel', ende);
       });

@@ -83,7 +83,8 @@
   // Unter dem Knopf, oben wenn unten kein Platz. Mindestens so breit wie der Knopf.
   function platzieren() {
     if (!offen) return;
-    const r = offen.knopf.getBoundingClientRect();
+    const z = BK.zoom(), k = offen.knopf.getBoundingClientRect();
+    const r = { left: k.left / z, top: k.top / z, bottom: k.bottom / z, width: k.width / z }, innerHeight = window.innerHeight / z, innerWidth = window.innerWidth / z;
     const l = offen.liste;
     l.style.minWidth = Math.max(r.width, 160) + 'px';
     const hoehe = Math.min(l.scrollHeight, 320);

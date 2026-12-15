@@ -551,8 +551,9 @@ BK.modul('lager', {
       };
       // Unter dem Feld, oben wenn unten kein Platz (wie js/auswahl.js). Sichtbarer Bereich ohne Bildschirmtastatur.
       const platz = () => {
-        const r = input.getBoundingClientRect(), b = offen.box, vv = window.visualViewport;
-        const vOben = vv ? vv.offsetTop : 0, vUnten = vv ? vv.offsetTop + vv.height : innerHeight;
+        const z = BK.zoom(), k = input.getBoundingClientRect(), b = offen.box, vv = window.visualViewport, innerWidth = window.innerWidth / z;
+        const r = { left: k.left / z, top: k.top / z, bottom: k.bottom / z, width: k.width / z };
+        const vOben = vv ? vv.offsetTop / z : 0, vUnten = (vv ? vv.offsetTop + vv.height : window.innerHeight) / z;
         b.style.width = Math.max(r.width, 200) + 'px';
         const hoehe = Math.min(b.scrollHeight, 280), unten = vUnten - r.bottom - 12, oben = r.top - vOben - 12;
         const nachOben = unten < hoehe && oben > unten;

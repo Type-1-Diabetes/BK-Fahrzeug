@@ -49,7 +49,7 @@
     buehne.addEventListener('pointerdown', e => { p0 = { x: e.clientX, y: e.clientY, dx, dy, neben: e.target === buehne }; buehne.setPointerCapture(e.pointerId); });
     buehne.addEventListener('pointermove', e => {
       if (!p0 || zoom === 1) return;
-      dx = p0.dx + e.clientX - p0.x; dy = p0.dy + e.clientY - p0.y; setzen();
+      const z = BK.zoom(); dx = p0.dx + (e.clientX - p0.x) / z; dy = p0.dy + (e.clientY - p0.y) / z; setzen();
     });
     buehne.addEventListener('pointerup', e => {
       if (!p0) return;

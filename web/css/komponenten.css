@@ -125,7 +125,7 @@ select.field { appearance: none; min-height: 36px; }
 }
 
 /* Hülle Mac -------------------------------------------------------------- */
-.huelle-mac { display: flex; height: 100dvh; font-size: 13px; background: var(--bg2); }
+.huelle-mac { display: flex; height: calc(100dvh / var(--z, 1)); font-size: 13px; background: var(--bg2); }
 .mside { width: 220px; flex: none; background: var(--mac-side); display: flex; flex-direction: column; padding: 14px 10px 10px; border-right: .5px solid var(--sep); overflow-y: auto; overflow-x: hidden; }
 .mlogo { display: flex; align-items: center; gap: 8px; padding: 4px 8px 8px; font-weight: 700; font-size: 14px; }
 .mlogo .logo-bild { width: 28px; height: 28px; }
@@ -162,7 +162,7 @@ table.tab tbody tr.sel td { background: var(--navy2); color: #fff; }
 @media (max-width: 760px) { .mside { width: 64px; } .mside h6, .mlogo, .who div, .si { font-size: 0; } .si svg { font-size: 20px; } }
 
 /* Start und Koppeln ------------------------------------------------------ */
-.huelle-start { min-height: 100dvh; display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top)) 16px 24px; }
+.huelle-start { min-height: calc(100dvh / var(--z, 1)); display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top)) 16px 24px; }
 .login { width: min(420px, 100%); display: flex; flex-direction: column; gap: 24px; }
 .login-theme { position: fixed; top: max(12px, env(safe-area-inset-top)); right: 16px; min-height: 44px; padding: 0 12px; }
 .login-kopf { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
@@ -339,6 +339,9 @@ textarea.tf { height: auto; min-height: 48px; padding: 5px 7px; resize: vertical
 .fotos-m img { width: 100%; height: 100%; object-fit: cover; }
 .pill.mp.erledigt, .pill.mp.offen, .pill.mp.in_bearbeitung { font-size: 11px; }
 @media (max-width: 1100px) { .insp { width: 300px; } .vlist { width: 220px; } }
+/* Große Monitore: alles vergrößern (1440 hoch sieht aus wie 1080), Seitenleiste, Liste und Inspektor wachsen im Verhältnis zur Breite mit (Basis 1920) */
+@media (min-width: 2400px) and (min-height: 1400px) { :root { --z: 1.333; zoom: var(--z); } }
+@media (min-width: 1921px) { .mside { width: min(calc(11.46vw / var(--z, 1)), 440px); } .vlist { width: min(calc(13.54vw / var(--z, 1)), 520px); } .insp { width: min(calc(18.75vw / var(--z, 1)), 720px); } }
 @media (max-width: 900px) { .mbody { flex-direction: column; overflow: auto; } .vlist, .insp { width: auto; border: 0; border-bottom: .5px solid var(--sep); max-height: none; } }
 
 /* Druck (Export als PDF über den Druckdialog) */
@@ -449,7 +452,7 @@ input[type="date"].tf::-webkit-calendar-picker-indicator { opacity: .55; }
 /* Großes Blatt für Arbeiten mit eigenem Aufbau (Fahrzeug Überprüfung am Mac/iPad) */
 .blatt-overlay:has(> .blatt-gross) { padding: 16px; place-items: stretch; overflow: hidden;
   background: rgba(0,0,0,.18); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
-.blatt.blatt-gross { width: 100%; height: calc(100dvh - 32px); padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+.blatt.blatt-gross { width: 100%; height: calc(100dvh / var(--z, 1) - 32px); padding: 0; display: flex; flex-direction: column; overflow: hidden; }
 /* Schließen-Knopf links neben der Scrollleiste des Inhalts, nicht darauf */
 .blatt.blatt-gross > .blatt-zu { top: 14px; right: 26px; }
 .blatt.blatt-gross > .blatt-inhalt { flex: 1; min-height: 0; display: flex; flex-direction: column; }
